@@ -710,4 +710,10 @@
     <string name="key_source_switched_builtin">Теперь это хранилище использует ключи из PassPony. Импортируйте ключ, если его здесь ещё нет.</string>
     <string name="init_store_pick_in_app">Выбрать ключ в %1$s…</string>
     <string name="init_store_pick_another">Добавить ещё один ключ из %1$s…</string>
+    <string name="entry_detail_notes">Заметки</string>
+    <string name="add_entry_notes">Заметки (необязательно)</string>
+    <string name="field_show_value">Показать значение</string>
+    <string name="field_hide_value">Скрыть значение</string>
+    <string name="notes_colon_warning">Строка с двоеточием сохраняется как поле, а не как заметка.</string>
+    <string name="edit_entry_hidden_hint">Новое поле скрывается, как пароль, если только оно не называется username, login, user, email или url.</string>
 </resources>

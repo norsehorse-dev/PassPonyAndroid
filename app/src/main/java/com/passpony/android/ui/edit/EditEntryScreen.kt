@@ -14,6 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.passpony.android.R
 import com.passpony.android.ui.theme.SectionHeader
@@ -42,11 +45,14 @@ import com.passpony.android.ui.components.entryOtpSummaryLine
 import com.passpony.android.ui.components.otpSummaryLine
 import com.passpony.android.ui.AppViewModel
 import com.passpony.android.ui.detail.Utf8Text
+import com.passpony.android.ui.detail.FieldVisibility
 import uniffi.pass_ffi.entryFields
 import uniffi.pass_ffi.entryIsOtpOnly
+import uniffi.pass_ffi.entryNotes
 import uniffi.pass_ffi.entryPassword
 import uniffi.pass_ffi.entryRemoveOtpauth
 import uniffi.pass_ffi.entrySetField
+import uniffi.pass_ffi.entrySetNotes
 import uniffi.pass_ffi.entrySetOtpauth
 import uniffi.pass_ffi.entrySetPassword
 import uniffi.pass_ffi.entryOtpKind
@@ -95,6 +101,10 @@ fun EditEntryScreen(
     var values by remember(name) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var newKey by remember(name) { mutableStateOf("") }
     var newValue by remember(name) { mutableStateOf("") }
+    var originalNotes by remember(name) { mutableStateOf("") }
+    var notes by remember(name) { mutableStateOf("") }
+    // Hidden fields the user has asked to see while editing.
+    var shownFields by remember(name) { mutableStateOf(emptySet<String>()) }
     var otpauthEdit by remember(name) { mutableStateOf<OtpauthEdit>(OtpauthEdit.Unchanged) }
     var showOtpSheet by remember(name) { mutableStateOf(openOtpSetup) }
     var showGeneratorSheet by remember(name) { mutableStateOf(false) }
@@ -130,6 +140,9 @@ fun EditEntryScreen(
         fieldKeys = keys
         password = decodedPassword
         values = pairs
+        val loadedNotes = entryNotes(content)
+        originalNotes = loadedNotes
+        notes = loadedNotes
         hasOriginalOtp = entryOtpKind(content) != null
         otpOnly = entryIsOtpOnly(content)
     }
@@ -147,6 +160,8 @@ fun EditEntryScreen(
         newValue = newValue,
         hasOriginalOtpauth = hasOriginalOtp,
         otpauthEdit = otpauthEdit,
+        originalNotes = originalNotes,
+        notes = notes,
     )
 
     if (showGeneratorSheet) {
@@ -197,6 +212,8 @@ fun EditEntryScreen(
                                         entrySetPassword(bytes, step.password.toByteArray(Charsets.UTF_8))
                                     is EditStep.SetField ->
                                         entrySetField(bytes, step.key, step.value)
+                                    is EditStep.SetNotes ->
+                                        entrySetNotes(bytes, step.text)
                                     is EditStep.SetOtpauth ->
                                         entrySetOtpauth(bytes, step.uri)
                                     EditStep.RemoveOtpauth ->
@@ -266,14 +283,54 @@ fun EditEntryScreen(
                 // -- not localized, same reasoning as AddEntryScreen's
                 // username/url labels.
                 for (key in fieldKeys) {
+                    val hidden = !FieldVisibility.isPlain(key)
+                    val revealed = key in shownFields
                     OutlinedTextField(
                         value = values[key] ?: "",
                         onValueChange = { values = values + (key to it) },
                         label = { Text(key) },
                         singleLine = true,
+                        visualTransformation = if (hidden && !revealed) {
+                            PasswordVisualTransformation()
+                        } else {
+                            VisualTransformation.None
+                        },
+                        trailingIcon = if (hidden) {
+                            {
+                                IconButton(onClick = {
+                                    shownFields = if (revealed) shownFields - key else shownFields + key
+                                }) {
+                                    Icon(
+                                        imageVector = if (revealed) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                        contentDescription = stringResource(
+                                            if (revealed) R.string.field_hide_value else R.string.field_show_value
+                                        )
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                     )
                 }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SectionHeader(stringResource(R.string.entry_detail_notes))
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { notes = it },
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
+            if (FieldVisibility.hasFieldLikeLine(notes)) {
+                Text(
+                    stringResource(R.string.notes_colon_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -302,6 +359,12 @@ fun EditEntryScreen(
                 label = { Text(stringResource(R.string.edit_entry_new_value)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
+            Text(
+                stringResource(R.string.edit_entry_hidden_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }

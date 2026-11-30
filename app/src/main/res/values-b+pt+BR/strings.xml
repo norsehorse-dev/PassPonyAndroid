@@ -666,4 +666,10 @@ Você pode gerenciar isso a qualquer momento nos Ajustes do iOS, em Preenchiment
     <string name="key_source_switched_builtin">Este cofre agora usa as chaves do PassPony. Importe a chave se ela ainda não estiver aqui.</string>
     <string name="init_store_pick_in_app">Escolher uma chave no %1$s…</string>
     <string name="init_store_pick_another">Adicionar outra chave do %1$s…</string>
+    <string name="entry_detail_notes">Notas</string>
+    <string name="add_entry_notes">Notas (opcional)</string>
+    <string name="field_show_value">Mostrar valor</string>
+    <string name="field_hide_value">Ocultar valor</string>
+    <string name="notes_colon_warning">Uma linha com dois-pontos é salva como campo, não como nota.</string>
+    <string name="edit_entry_hidden_hint">Um campo novo fica oculto como a senha, a menos que se chame username, login, user, email ou url.</string>
 </resources>

@@ -143,4 +143,35 @@ class EntryEditStateTest {
             state.editSteps()
         )
     }
+
+    @Test
+    fun notesAloneCountAsAChange() {
+        val state = baseState().copy(originalNotes = "", notes = "ask at the desk")
+        assertTrue(state.hasChanges)
+        assertEquals(listOf(EditStep.SetNotes("ask at the desk")), state.editSteps())
+    }
+
+    @Test
+    fun unchangedNotesAddNoStep() {
+        val state = baseState().copy(originalNotes = "same", notes = "same")
+        assertFalse(state.hasChanges)
+        assertTrue(state.editSteps().isEmpty())
+    }
+
+    @Test
+    fun notesGoAfterTheNewFieldAndBeforeTheCode() {
+        val state = baseState(
+            newKey = "pin",
+            newValue = "1234",
+            otpauthEdit = OtpauthEdit.Set(uri),
+        ).copy(originalNotes = "old", notes = "")
+        assertEquals(
+            listOf(
+                EditStep.SetField("pin", "1234"),
+                EditStep.SetNotes(""),
+                EditStep.SetOtpauth(uri),
+            ),
+            state.editSteps()
+        )
+    }
 }

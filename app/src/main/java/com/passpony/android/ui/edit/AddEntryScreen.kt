@@ -37,9 +37,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.passpony.android.R
+import com.passpony.android.ui.detail.FieldVisibility
 import com.passpony.android.ui.theme.SectionHeader
 import com.passpony.android.ui.components.otpSummaryLine
 import com.passpony.android.ui.AppViewModel
+import uniffi.pass_ffi.entrySetNotes
 
 /**
  * Port of PassPony iOS's AddEntryView: name, password with a Generate
@@ -59,6 +61,7 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
     var otpauth by remember { mutableStateOf<String?>(null) }
     var showOtpSheet by remember { mutableStateOf(false) }
     var showGeneratorSheet by remember { mutableStateOf(false) }
@@ -77,7 +80,7 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 TextButton(
                     onClick = {
                         confirmReplace = false
-                        val content = NewEntryContent.assemble(password, username, url, otpauth)
+                        val content = newEntryBytes(password, username, url, otpauth, notes)
                         if (viewModel.saveEntry(name, content, isNew = false)) {
                             onDone()
                         } else {
@@ -122,7 +125,7 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 actions = {
                     TextButton(
                         onClick = {
-                            val content = NewEntryContent.assemble(password, username, url, otpauth)
+                            val content = newEntryBytes(password, username, url, otpauth, notes)
                             when (viewModel.addEntry(name, content)) {
                                 AppViewModel.AddResult.SAVED -> onDone()
                                 AppViewModel.AddResult.EXISTS -> {
@@ -195,6 +198,21 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             )
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { notes = it },
+                label = { Text(stringResource(R.string.add_entry_notes)) },
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
+            if (FieldVisibility.hasFieldLikeLine(notes)) {
+                Text(
+                    stringResource(R.string.notes_colon_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
 
             Spacer(Modifier.height(16.dp))
             SectionHeader(stringResource(R.string.add_entry_otp_optional))
@@ -211,4 +229,19 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
             }
         }
     }
+}
+
+/**
+ * 3.0: the new entry's bytes, with the notes added by the codec so they
+ * land where entryNotes() reads them back. Blank notes add nothing.
+ */
+private fun newEntryBytes(
+    password: String,
+    username: String,
+    url: String,
+    otpauth: String?,
+    notes: String,
+): ByteArray {
+    val content = NewEntryContent.assemble(password, username, url, otpauth)
+    return if (notes.isBlank()) content else entrySetNotes(content, notes)
 }

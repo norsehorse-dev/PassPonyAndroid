@@ -20,6 +20,9 @@ arm64-v8a and x86_64.
 - Browse, search, and edit entries in pass (OpenPGP) and passage (age)
   stores. Each format keeps its own store; switching never touches the
   other store's data.
+- Fields are hidden like the password, with an eye to show each one,
+  except `username`, `login`, `user`, `email` and `url`. Lines that are
+  not a field are shown and edited as notes.
 - One-time codes: scan a QR code, paste an otpauth link, or type the
   key; live codes with a countdown ring. Reads and writes the same
   `otpauth://` line as pass-otp, including entries made with

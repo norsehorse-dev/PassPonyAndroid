@@ -644,4 +644,10 @@
     <string name="key_source_switched_builtin">此密码库现在使用 PassPony 中的密钥。如果密钥还不在这里，请导入。</string>
     <string name="init_store_pick_in_app">在 %1$s 中选择密钥…</string>
     <string name="init_store_pick_another">从 %1$s 再添加一个密钥…</string>
+    <string name="entry_detail_notes">备注</string>
+    <string name="add_entry_notes">备注（可选）</string>
+    <string name="field_show_value">显示值</string>
+    <string name="field_hide_value">隐藏值</string>
+    <string name="notes_colon_warning">含有冒号的行会保存为字段，而不是备注。</string>
+    <string name="edit_entry_hidden_hint">新字段会像密码一样隐藏，除非它的名称是 username、login、user、email 或 url。</string>
 </resources>

@@ -721,4 +721,10 @@ You can manage this anytime in iOS Settings under AutoFill &amp; Passwords.</str
     <string name="device_key_reencrypted">Entries re-encrypted for the new key: %1$d.</string>
     <string name="device_key_skipped">Entries this device can\'t read, left for the device that saved them: %1$d.</string>
     <string name="device_key_removed">Key removed. Nothing saved from now on will be encrypted to it.</string>
+    <string name="entry_detail_notes">Notes</string>
+    <string name="add_entry_notes">Notes (optional)</string>
+    <string name="field_show_value">Show value</string>
+    <string name="field_hide_value">Hide value</string>
+    <string name="notes_colon_warning">A line with a colon in it is saved as a field, not as a note.</string>
+    <string name="edit_entry_hidden_hint">A new field is hidden like the password, unless it is named username, login, user, email or url.</string>
 </resources>

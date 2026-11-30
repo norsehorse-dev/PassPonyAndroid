@@ -666,4 +666,10 @@ Du kannst das jederzeit in den iOS-Einstellungen unter AutoFill und Passwörter 
     <string name="key_source_switched_builtin">Dieser Speicher verwendet jetzt die Schlüssel in PassPony. Importiere den Schlüssel, falls er noch nicht hier ist.</string>
     <string name="init_store_pick_in_app">Schlüssel in %1$s wählen …</string>
     <string name="init_store_pick_another">Weiteren Schlüssel aus %1$s hinzufügen …</string>
+    <string name="entry_detail_notes">Notizen</string>
+    <string name="add_entry_notes">Notizen (optional)</string>
+    <string name="field_show_value">Wert anzeigen</string>
+    <string name="field_hide_value">Wert ausblenden</string>
+    <string name="notes_colon_warning">Eine Zeile mit einem Doppelpunkt wird als Feld gespeichert, nicht als Notiz.</string>
+    <string name="edit_entry_hidden_hint">Ein neues Feld wird wie das Passwort verborgen, außer es heißt username, login, user, email oder url.</string>
 </resources>

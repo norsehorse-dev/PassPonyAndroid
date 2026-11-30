@@ -666,4 +666,10 @@ Vous pouvez le gérer à tout moment dans les Réglages iOS, sous Remplissage au
     <string name="key_source_switched_builtin">Ce coffre utilise maintenant les clés de PassPony. Importez la clé si elle n\'y est pas encore.</string>
     <string name="init_store_pick_in_app">Choisir une clé dans %1$s…</string>
     <string name="init_store_pick_another">Ajouter une autre clé depuis %1$s…</string>
+    <string name="entry_detail_notes">Notes</string>
+    <string name="add_entry_notes">Notes (facultatif)</string>
+    <string name="field_show_value">Afficher la valeur</string>
+    <string name="field_hide_value">Masquer la valeur</string>
+    <string name="notes_colon_warning">Une ligne contenant deux-points est enregistrée comme champ, pas comme note.</string>
+    <string name="edit_entry_hidden_hint">Un nouveau champ est masqué comme le mot de passe, sauf s\'il s\'appelle username, login, user, email ou url.</string>
 </resources>

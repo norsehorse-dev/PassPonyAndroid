@@ -67,6 +67,7 @@ import uniffi.pass_ffi.entryPasskeys
 import uniffi.pass_ffi.entryFields
 import uniffi.pass_ffi.entryOtpKind
 import uniffi.pass_ffi.entryIsOtpOnly
+import uniffi.pass_ffi.entryNotes
 import uniffi.pass_ffi.entryPassword
 
 /**
@@ -238,9 +239,11 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
                     if (otpOnly) {
                         otpSection()
                         FieldsSection(current)
+                        NotesSection(current)
                     } else {
                         PasswordSection(current, revealed, onRevealToggle = { revealed = !revealed })
                         FieldsSection(current)
+                        NotesSection(current)
                         otpSection()
                     }
                     PasskeysSection(
@@ -313,9 +316,13 @@ private fun FieldsSection(content: ByteArray) {
     if (fields.isEmpty()) return
 
     val context = LocalContext.current
+    // By position, so two fields with the same name reveal separately.
+    var shown by remember(content) { mutableStateOf(emptySet<Int>()) }
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         SectionHeader(stringResource(R.string.entry_detail_fields))
-        for (field in fields) {
+        fields.forEachIndexed { index, field ->
+            val hidden = !FieldVisibility.isPlain(field.key)
+            val revealed = index in shown
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -325,10 +332,48 @@ private fun FieldsSection(content: ByteArray) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 8.dp)
                 )
-                Text(field.value, modifier = Modifier.weight(1f))
+                if (hidden) {
+                    Text(
+                        if (revealed) field.value else FieldVisibility.mask(field.value),
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { shown = if (revealed) shown - index else shown + index }) {
+                        Icon(
+                            imageVector = if (revealed) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            contentDescription = stringResource(
+                                if (revealed) R.string.field_hide_value else R.string.field_show_value
+                            )
+                        )
+                    }
+                } else {
+                    Text(field.value, modifier = Modifier.weight(1f))
+                }
                 IconButton(onClick = { Clipboard.copyEphemeral(context, field.value) }) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.entry_detail_copy))
                 }
+            }
+        }
+        HorizontalDivider()
+    }
+}
+
+/** 3.0: the entry's free lines, the ones that are no field and no code. */
+@Composable
+private fun NotesSection(content: ByteArray) {
+    val notes = remember(content) { entryNotes(content) }
+    if (notes.isEmpty()) return
+
+    val context = LocalContext.current
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        SectionHeader(stringResource(R.string.entry_detail_notes))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Text(notes, modifier = Modifier.weight(1f).padding(top = 12.dp))
+            IconButton(onClick = { Clipboard.copyEphemeral(context, notes) }) {
+                Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.entry_detail_copy))
             }
         }
         HorizontalDivider()
