@@ -1,5 +1,7 @@
 package com.passpony.android.autofill
 
+import com.passpony.android.store.StorePaths
+import com.passpony.android.store.SiteIndex
 import android.app.PendingIntent
 import android.app.assist.AssistStructure
 import android.content.Intent
@@ -69,9 +71,11 @@ class PassPonyAutofillService : AutofillService() {
             Log.d(TAG, "onFillRequest: passwordId=${passwordId != null}, usernameId=${usernameId != null}, domain=$domain")
 
             val entries = AutofillCredential.entries(this)
+            // 3.0: an entry is also offered on every site in its url lines.
+            val sites = SiteIndex.all(this, StorePaths.currentFormatSnapshot(this))
             val matches = entries
                 .filter { !it.hidden }
-                .filter { ServiceHint.matchesDomain(ServiceHint.forEntryName(it.name), domain) }
+                .filter { ServiceHint.entryMatches(it.name, sites[it.name].orEmpty(), domain) }
                 .take(MAX_DATASETS)
             Log.d(TAG, "onFillRequest: ${entries.size} total entries, ${matches.size} matched domain '$domain'")
 

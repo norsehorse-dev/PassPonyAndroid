@@ -2,6 +2,7 @@ package com.passpony.android.passkey
 
 import android.content.Context
 import android.util.Base64
+import com.passpony.android.store.SiteIndex
 import java.io.File
 import uniffi.pass_ffi.CryptoBackend
 import uniffi.pass_ffi.PassStore
@@ -54,6 +55,8 @@ object PasskeyIndex {
     /** Replace every line for [entryName] with what its content holds now. */
     @Synchronized
     fun updateEntry(context: Context, format: StoreFormat, entryName: String, content: ByteArray?) {
+        // 3.0: the same call keeps the entry's websites current.
+        SiteIndex.updateEntry(context, format, entryName, content)
         val kept = all(context, format).filterNot { it.entryName == entryName }
         val fresh = content?.let { refsIn(entryName, it) } ?: emptyList()
         write(context, format, kept + fresh)
@@ -61,6 +64,7 @@ object PasskeyIndex {
 
     @Synchronized
     fun renameEntry(context: Context, format: StoreFormat, from: String, to: String) {
+        SiteIndex.renameEntry(context, format, from, to)
         write(context, format, all(context, format).map { if (it.entryName == from) it.copy(entryName = to) else it })
     }
 
@@ -71,14 +75,19 @@ object PasskeyIndex {
     @Synchronized
     fun rebuild(context: Context, format: StoreFormat, store: PassStore, engine: CryptoBackend) {
         val refs = mutableListOf<Ref>()
+        // 3.0: the websites index is rebuilt in the same pass, since each
+        // entry is only decrypted once.
+        val sites = mutableListOf<Pair<String, String>>()
         for (entry in store.entries()) {
             val content = runCatching { store.readEntry(entry.name, engine) }.getOrNull() ?: continue
             try {
                 refs += refsIn(entry.name, content)
+                sites += SiteIndex.hostsIn(content).map { it to entry.name }
             } finally {
                 content.fill(0)
             }
         }
+        SiteIndex.replace(context, format, sites)
         write(context, format, refs)
     }
 

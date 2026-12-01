@@ -58,4 +58,20 @@ class AutofillPickerRankingTest {
         val result = AutofillPickerRanking.filtered(entries, serviceHint = "github.com", search = "email")
         assertEquals(listOf(email), result)
     }
+
+    @Test
+    fun noSearch_withHint_ranksAnEntryByItsWebsiteWhateverItsName() {
+        val entries = listOf(github, email, gitlab)
+        val sites = mapOf("email/work" to listOf("mail.example.com"))
+        val result = AutofillPickerRanking.filtered(entries, serviceHint = "mail.example.com", search = "", sites = sites)
+        assertEquals(listOf(email, github, gitlab), result)
+    }
+
+    @Test
+    fun search_alsoFindsAnEntryByItsWebsite() {
+        val entries = listOf(github, email, gitlab)
+        val sites = mapOf("email/work" to listOf("mail.example.com"))
+        val result = AutofillPickerRanking.filtered(entries, serviceHint = "", search = "example", sites = sites)
+        assertEquals(listOf(email), result)
+    }
 }

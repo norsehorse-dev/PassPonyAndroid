@@ -1,5 +1,7 @@
 package com.passpony.android.autofill
 
+import com.passpony.android.store.StorePaths
+import com.passpony.android.store.SiteIndex
 import com.passpony.android.crypto.ProviderRetry
 import android.app.Activity
 import android.content.Intent
@@ -124,6 +126,7 @@ private fun AutofillPickerScreen(
     SecureScreenEffect()
 
     var entries by remember { mutableStateOf(emptyList<EntryRef>()) }
+    var sites by remember { mutableStateOf(emptyMap<String, List<String>>()) }
     var search by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
@@ -131,6 +134,7 @@ private fun AutofillPickerScreen(
     LaunchedEffect(Unit) {
         try {
             entries = AutofillCredential.entries(context)
+            sites = SiteIndex.all(context, StorePaths.currentFormatSnapshot(context))
         } catch (e: Exception) {
             error = e.ponyMessage(context)
         } finally {
@@ -138,8 +142,8 @@ private fun AutofillPickerScreen(
         }
     }
 
-    val filtered = remember(entries, serviceHint, search) {
-        AutofillPickerRanking.filtered(entries, serviceHint, search)
+    val filtered = remember(entries, sites, serviceHint, search) {
+        AutofillPickerRanking.filtered(entries, serviceHint, search, sites)
     }
 
     Scaffold(

@@ -29,4 +29,12 @@ object ServiceHint {
         if (hint.isEmpty() || domain.isEmpty()) return false
         return hint.equals(domain, ignoreCase = true) || domain.endsWith(".$hint", ignoreCase = true)
     }
+
+    /**
+     * 3.0: an entry matches a request's [domain] through its name, as
+     * before, or through any of its [sites] (the hosts of its `url:`
+     * lines, from SiteIndex), each with the same suffix tolerance.
+     */
+    fun entryMatches(name: String, sites: List<String>, domain: String): Boolean =
+        matchesDomain(forEntryName(name), domain) || sites.any { matchesDomain(it, domain) }
 }

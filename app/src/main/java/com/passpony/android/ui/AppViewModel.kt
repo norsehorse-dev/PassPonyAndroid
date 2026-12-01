@@ -417,11 +417,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * candidates from this index before anything is unlocked). Runs on
      * every store open, which covers a clone, a format switch and a key
      * import (entries that only just became readable), and after a sync
-     * brings in changes. Only Android 14+ has a passkey provider, so older
-     * devices skip the decrypt work entirely.
+     * brings in changes. 3.0: the same pass fills the websites index
+     * autofill matches on, so it runs on every Android version now; before,
+     * only Android 14+ (which has a passkey provider) did the decrypt work.
      */
     private fun rebuildPasskeyIndex() {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
         val current = store ?: return
         val currentFormat = format
         val currentEngine = engine
