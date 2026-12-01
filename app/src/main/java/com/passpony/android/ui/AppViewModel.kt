@@ -233,11 +233,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             // imported keys and a real .gpg-id (P06). Held back until
             // onboarding completes so the onboarding import/try slides
             // see a genuinely empty store, once P14 adds them.
+            // Never into a store that has a remote (#20): a clone with no
+            // entries yet met every other condition, and the seeded files,
+            // which are written without a commit, left it unable to sync
+            // in either direction.
             if (BuildConfig.DEBUG &&
                 location is StoreLocation.AppStorage &&
                 format == StoreFormat.PASSAGE &&
                 opened.entries().isEmpty() &&
-                StorePaths.onboardingCompletedSnapshot(context)
+                StorePaths.onboardingCompletedSnapshot(context) &&
+                !DemoSeed.hasRemote(StorePaths.storeRoot(context, format))
             ) {
                 seedDemoStore(opened)
             }

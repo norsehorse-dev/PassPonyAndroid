@@ -9,6 +9,19 @@ package com.passpony.android.store
  * Written only by debug builds (see AppViewModel).
  */
 object DemoSeed {
+    /**
+     * True when the store at [root] is a git repository with a remote:
+     * a clone, or a store that has been published. Such a store is
+     * someone's real one and is never seeded. Read from git's own config
+     * file, so it needs no open repository.
+     */
+    fun hasRemote(root: java.io.File): Boolean = hasRemote(
+        runCatching { java.io.File(root, ".git/config").readText() }.getOrDefault("")
+    )
+
+    fun hasRemote(gitConfig: String): Boolean =
+        gitConfig.lineSequence().any { it.trim().startsWith("[remote ") }
+
     val ENTRIES: List<Pair<String, String>> = listOf(
         "web/github.com" to "tr0ut-mantle-vivid-42\nusername: pony\nurl: github.com\notpauth://totp/GitHub:pony?secret=JBSWY3DPEHPK3PXP&issuer=GitHub\n",
         "web/gitlab.com" to "brindle-ox-cardigan-7\nusername: pony\nurl: gitlab.com\n",
