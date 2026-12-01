@@ -26,6 +26,13 @@ arm64-v8a and x86_64.
 - An entry can list several websites, one `url:` line each, and can be
   a secret note with no password: an empty first line, then each secret
   as a hidden field.
+- Share one entry with another person (3.0): their phone shows a
+  one-use receive key as a QR code, yours makes a `.passpony-entry` file
+  encrypted to it, and you send the file any way you like. The key is
+  deleted after one import or 15 minutes. Passkeys stay behind unless
+  you include them. Works between Android and iPhone and in both store
+  formats. The file does not say who made it, so the receiving phone
+  shows what it holds and asks before saving.
 - One-time codes: scan a QR code, paste an otpauth link, or type the
   key; live codes with a countdown ring. Reads and writes the same
   `otpauth://` line as pass-otp, including entries made with
@@ -281,6 +288,8 @@ vendored as source in `third_party/openpgp-api`.
 - Post-quantum keys for pass (OpenPGP) stores.
 - A device key held in hardware (PassPony for iOS has one in the Secure
   Enclave).
+- Import from and export to another password manager through the
+  system's credential exchange (PassPony for iOS has it on iOS 26).
 - armeabi-v7a (32-bit) builds.
 
 ## License
