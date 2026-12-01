@@ -75,12 +75,24 @@ object AutofillStructureParser {
 
     fun <Id> classify(node: ParsedNode<Id>): FieldKind? {
         node.autofillHints?.let { hints ->
+            // 3.0: a page's autocomplete attribute can hold several
+            // tokens, and Chrome passes the attribute through as it is.
+            // github.com's user name field is "username webauthn", which
+            // as one string matched nothing, so only its password field
+            // was offered a fill. Each hint is read token by token, in
+            // any letter case.
             for (hint in hints) {
-                when (hint) {
-                    View.AUTOFILL_HINT_PASSWORD, WHATWG_CURRENT_PASSWORD, WHATWG_NEW_PASSWORD ->
-                        return FieldKind.PASSWORD
-                    View.AUTOFILL_HINT_USERNAME, View.AUTOFILL_HINT_EMAIL_ADDRESS, WHATWG_EMAIL ->
-                        return FieldKind.USERNAME
+                for (token in hint.trim().split(Regex("\\s+"))) {
+                    when {
+                        token.equals(View.AUTOFILL_HINT_PASSWORD, ignoreCase = true) ||
+                            token.equals(WHATWG_CURRENT_PASSWORD, ignoreCase = true) ||
+                            token.equals(WHATWG_NEW_PASSWORD, ignoreCase = true) ->
+                            return FieldKind.PASSWORD
+                        token.equals(View.AUTOFILL_HINT_USERNAME, ignoreCase = true) ||
+                            token.equals(View.AUTOFILL_HINT_EMAIL_ADDRESS, ignoreCase = true) ||
+                            token.equals(WHATWG_EMAIL, ignoreCase = true) ->
+                            return FieldKind.USERNAME
+                    }
                 }
             }
         }

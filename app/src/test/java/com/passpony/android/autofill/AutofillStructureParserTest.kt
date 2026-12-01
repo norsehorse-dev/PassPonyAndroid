@@ -221,4 +221,25 @@ class AutofillStructureParserTest {
         )
         assertEquals("github.com", AutofillStructureParser.parse(tree).webDomain)
     }
+
+    // 3.0: an autocomplete attribute with several tokens arrives as one
+    // hint string. github.com/login's user name field is the case found.
+
+    @Test
+    fun classify_usernameWithAWebauthnToken_isUsername() {
+        val node = FakeNode(autofillId = 1, autofillHints = arrayOf("username webauthn"), inputType = 0)
+        assertEquals(FieldKind.USERNAME, AutofillStructureParser.classify(node))
+    }
+
+    @Test
+    fun classify_passwordWithOtherTokensAndCase_isPassword() {
+        val node = FakeNode(autofillId = 1, autofillHints = arrayOf("section-login  Current-Password webauthn"))
+        assertEquals(FieldKind.PASSWORD, AutofillStructureParser.classify(node))
+    }
+
+    @Test
+    fun classify_tokensThatMeanNothingHere_areNotClassified() {
+        val node = FakeNode(autofillId = 1, autofillHints = arrayOf("one-time-code webauthn"), inputType = 0)
+        assertEquals(null, AutofillStructureParser.classify(node))
+    }
 }
