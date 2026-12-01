@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+      The passkey service and its three activities are API 34 classes
+      declared in the manifest for every version. They are switched off
+      below 34 by android:enabled="@bool/passkeys_enabled" (true only in
+      values-v34), which lint cannot see, so it reports NewApi on each of
+      the four. Ignored for the manifest only; NewApi still applies to
+      all code.
+    -->
+    <issue id="NewApi">
+        <ignore path="src/main/AndroidManifest.xml" />
+    </issue>
+</lint>
