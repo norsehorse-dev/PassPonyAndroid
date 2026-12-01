@@ -150,6 +150,14 @@ fun StoreListScreen(navController: NavHostController, viewModel: AppViewModel = 
                                 navController.navigate(Routes.IMPORT_AUTHENTICATOR)
                             }
                         )
+                        // 3.0: someone is about to share an entry with this phone.
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.share_receive_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                navController.navigate(Routes.RECEIVE_ENTRY)
+                            }
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.store_list_back_up_keys)) },
                             onClick = {

@@ -1,5 +1,6 @@
 package com.passpony.android.ui.detail
 
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -196,6 +197,15 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
                                 onClick = {
                                     showOverflowMenu = false
                                     navController.navigate(Routes.moveEntry(name))
+                                }
+                            )
+                            // 3.0: to one person, by a key their phone shows.
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.share_send_menu)) },
+                                leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    navController.navigate(Routes.shareEntry(name))
                                 }
                             )
                         }

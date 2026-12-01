@@ -1,5 +1,12 @@
 package com.passpony.android.ui
 
+import com.passpony.android.ui.share.ShareEntryScreen
+import com.passpony.android.ui.share.ReceiveEntryScreen
+import com.passpony.android.ui.share.ImportSharedEntryScreen
+import com.passpony.android.share.IncomingShare
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,6 +47,10 @@ object Routes {
     const val BACKUP = "settings/backup"
     const val SSH_KEY = "settings/ssh"
     const val IMPORT_AUTHENTICATOR = "import/authenticator"
+    // 3.0: sharing one entry with another person.
+    const val RECEIVE_ENTRY = "share/receive"
+    const val SHARED_ENTRY = "share/incoming"
+    const val SHARE_ENTRY_PATTERN = "entry/{name}/share"
 
     /** Path segments can contain slashes; encode so the route stays one segment. */
     fun folder(path: String): String = "folder/" + Uri.encode(path)
@@ -47,6 +58,7 @@ object Routes {
     fun editEntry(name: String, openOtp: Boolean = false): String =
         "entry/" + Uri.encode(name) + "/edit" + if (openOtp) "?otp=1" else ""
     fun moveEntry(name: String): String = "entry/" + Uri.encode(name) + "/move"
+    fun shareEntry(name: String): String = "entry/" + Uri.encode(name) + "/share"
 }
 
 @Composable
@@ -59,6 +71,14 @@ fun PassPonyNavGraph(onLock: () -> Unit, onRestartOnboarding: () -> Unit) {
     // themselves. Sharing one instance across the graph is what makes
     // opening the store in StoreListScreen visible from FolderScreen.
     val appViewModel: AppViewModel = viewModel()
+    // 3.0: a share file handed to the app. This graph only exists while
+    // unlocked, so the file waits behind the lock screen until then.
+    val incomingShare by IncomingShare.pending.collectAsState()
+    LaunchedEffect(incomingShare) {
+        if (incomingShare != null) {
+            navController.navigate(Routes.SHARED_ENTRY) { launchSingleTop = true }
+        }
+    }
     NavHost(navController = navController, startDestination = Routes.STORE_LIST) {
         composable(Routes.STORE_LIST) {
             StoreListScreen(navController, appViewModel, onLock)
@@ -156,6 +176,16 @@ fun PassPonyNavGraph(onLock: () -> Unit, onRestartOnboarding: () -> Unit) {
         }
         composable(Routes.SSH_KEY) {
             SshKeyScreen(onDone = { navController.popBackStack() })
+        }
+        composable(Routes.RECEIVE_ENTRY) {
+            ReceiveEntryScreen(onDone = { navController.popBackStack() })
+        }
+        composable(Routes.SHARED_ENTRY) {
+            ImportSharedEntryScreen(appViewModel, onDone = { navController.popBackStack() })
+        }
+        composable(Routes.SHARE_ENTRY_PATTERN) { backStackEntry ->
+            val name = Uri.decode(backStackEntry.arguments?.getString("name").orEmpty())
+            ShareEntryScreen(name, appViewModel, onDone = { navController.popBackStack() })
         }
         composable(Routes.IMPORT_AUTHENTICATOR) {
             AuthenticatorImportScreen(appViewModel, onDone = { navController.popBackStack() })

@@ -32,7 +32,13 @@ class QrAnalyzer(
 ) : ImageAnalysis.Analyzer {
 
     private val reader = MultiFormatReader().apply {
-        setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
+        setHints(
+            mapOf(
+                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+                // 3.0: worth the extra work per frame for a dense code.
+                DecodeHintType.TRY_HARDER to true,
+            )
+        )
     }
     private val active = AtomicBoolean(true)
     private var buffer = ByteArray(0)

@@ -1,5 +1,8 @@
 package com.passpony.android.ui.scan
 
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import android.util.Size
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.camera.core.Camera
@@ -148,7 +151,22 @@ fun QrScannerScreen(
             provider = resolved
             val preview = Preview.Builder().build()
             preview.setSurfaceProvider(previewView.surfaceProvider)
+            // 3.0: a receive key's code is far denser than a one-time
+            // code's. CameraX's default analysis frame is 640 by 480, which
+            // leaves such a code under two pixels a module and unreadable
+            // (found sharing from an iPhone, Nov 2026). Ask for a frame
+            // near 1080p and take the closest the camera has.
             val analysis = ImageAnalysis.Builder()
+                .setResolutionSelector(
+                    ResolutionSelector.Builder()
+                        .setResolutionStrategy(
+                            ResolutionStrategy(
+                                Size(1920, 1080),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                            )
+                        )
+                        .build()
+                )
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
             analysis.setAnalyzer(analyzerExecutor, qrAnalyzer)

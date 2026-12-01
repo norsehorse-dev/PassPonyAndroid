@@ -1,5 +1,7 @@
 package com.passpony.android
 
+import com.passpony.android.share.IncomingShare
+import android.content.Intent
 import android.app.Activity
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -48,6 +50,8 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Only on a fresh start: a rotation must not bring the file back.
+        if (savedInstanceState == null) takeSharedEntry(intent)
         enableEdgeToEdge()
         setContent {
             PassPonyTheme {
@@ -125,5 +129,34 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeSharedEntry(intent)
+    }
+
+    /**
+     * 3.0: a `.passpony-entry` file opened with PassPony. Its bytes are
+     * held until the app is unlocked, where the import screen picks them
+     * up; nothing is decrypted here. A file too large to be an entry is
+     * ignored.
+     */
+    private fun takeSharedEntry(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val uri = intent.data ?: return
+        val bytes = runCatching {
+            contentResolver.openInputStream(uri)?.use { stream ->
+                val buffer = ByteArray(IncomingShare.MAX_BYTES + 1)
+                var total = 0
+                while (total < buffer.size) {
+                    val read = stream.read(buffer, total, buffer.size - total)
+                    if (read < 0) break
+                    total += read
+                }
+                if (total > IncomingShare.MAX_BYTES) null else buffer.copyOf(total)
+            }
+        }.getOrNull() ?: return
+        IncomingShare.pending.value = bytes
     }
 }

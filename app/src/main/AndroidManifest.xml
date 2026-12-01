@@ -69,7 +69,45 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!--
+              3.0: a shared entry, the file one phone sends another. Matched
+              by its name's ending, since the file has no type of its own
+              that other apps know. pathPattern stops at the first dot it
+              can, so a name with dots in it needs the longer patterns. An
+              app that hands the file over under an opaque address matches
+              none of them; "Open a share file" on the receive screen is
+              the way in then.
+            -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.passpony-entry" />
+                <data android:pathPattern=".*\\..*\\.passpony-entry" />
+                <data android:pathPattern=".*\\..*\\..*\\.passpony-entry" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.passpony-entry" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.passpony-entry" />
+            </intent-filter>
         </activity>
+
+        <!--
+          3.0: hands a share file to the app picked in the share sheet,
+          with read access to that one file. Only the shares folder of the
+          cache is reachable through it (res/xml/share_paths.xml).
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.shares"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
 
         <!--
           Required for AppCompatDelegate.setApplicationLocales() to persist
