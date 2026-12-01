@@ -32,7 +32,7 @@ class DiagnosticsReportTest {
 
     @Test
     fun remoteHost_dropsUserinfoPathAndScheme() {
-        assertEquals("github.com", DiagnosticsReport.remoteHost("https://kevin:ghp_secrettoken@github.com/you/store.git"))
+        assertEquals("github.com", DiagnosticsReport.remoteHost("https://pony:ghp_secrettoken@github.com/you/store.git"))
         assertEquals("github.com", DiagnosticsReport.remoteHost("https://github.com/you/store.git"))
         assertEquals("git.example.org", DiagnosticsReport.remoteHost("git@git.example.org:you/store.git"))
         assertEquals("git.example.org", DiagnosticsReport.remoteHost("ssh://git@git.example.org:2222/you/store.git"))
@@ -44,12 +44,12 @@ class DiagnosticsReportTest {
 
     @Test
     fun render_neverContainsRemoteCredentials() {
-        val url = "https://kevin:ghp_secrettoken@github.com/you/store.git"
+        val url = "https://pony:ghp_secrettoken@github.com/you/store.git"
         val text = report(
             git = DiagnosticsReport.GitInfo(1, 3, true, DiagnosticsReport.remoteHost(url))
         ).render()
         assertFalse(text.contains("ghp_secrettoken"))
-        assertFalse(text.contains("kevin:"))
+        assertFalse(text.contains("pony:"))
         assertFalse(text.contains("/you/store"))
         assertTrue(text.contains("Git: ahead 1, behind 3, dirty, remote github.com"))
     }

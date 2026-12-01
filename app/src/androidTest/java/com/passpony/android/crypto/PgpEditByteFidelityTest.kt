@@ -73,13 +73,13 @@ class PgpEditByteFidelityTest {
         val originalText = String(original, Charsets.UTF_8)
         assertTrue(originalText.contains("username:kevin"))
 
-        val edited = entrySetField(original, key = "username", value = "kstewart")
+        val edited = entrySetField(original, key = "username", value = "ppony")
         store.writeEntry("gamma", edited, engine)
         val reread = store.readEntry("gamma", engine)
 
         // Derived-string comparison: readable statement of the expected
-        // result -- only "kevin" became "kstewart", nothing else moved.
-        val expectedText = originalText.replaceFirst("username:kevin", "username:kstewart")
+        // result -- only "kevin" became "ppony", nothing else moved.
+        val expectedText = originalText.replaceFirst("username:kevin", "username:ppony")
         assertArrayEquals(expectedText.toByteArray(Charsets.UTF_8), reread)
 
         // Explicit byte-range comparison against the ORIGINAL bytes
@@ -90,7 +90,7 @@ class PgpEditByteFidelityTest {
         // identical before and after -- only the value slice differs.
         val valueStart = originalText.indexOf("username:kevin") + "username:".length
         val oldValueEnd = valueStart + "kevin".length
-        val newValueEnd = valueStart + "kstewart".length
+        val newValueEnd = valueStart + "ppony".length
         assertArrayEquals(original.copyOfRange(0, valueStart), reread.copyOfRange(0, valueStart))
         assertArrayEquals(
             original.copyOfRange(oldValueEnd, original.size),

@@ -16,7 +16,7 @@ import uniffi.pass_ffi.totpDescribe
 
 /**
  * One summary line for either kind of one-time code: TOTP reads
- * "Example:kevin · 6 digits · 30 s", HOTP "Example:kevin · 6 digits ·
+ * "Example:pony · 6 digits · 30 s", HOTP "Example:pony · 6 digits ·
  * counter 4". Null when the URI or entry carries no code the core
  * accepts.
  */

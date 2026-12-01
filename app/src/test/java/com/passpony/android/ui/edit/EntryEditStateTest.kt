@@ -7,18 +7,18 @@ import org.junit.Test
 
 class EntryEditStateTest {
 
-    private val uri = "otpauth://totp/Example:kevin?secret=JBSWY3DPEHPK3PXP&issuer=Example"
+    private val uri = "otpauth://totp/Example:pony?secret=JBSWY3DPEHPK3PXP&issuer=Example"
 
     private fun baseState(
         password: String = "hunter2",
-        values: Map<String, String> = mapOf("username" to "kevin", "url" to "example.com"),
+        values: Map<String, String> = mapOf("username" to "pony", "url" to "example.com"),
         newKey: String = "",
         newValue: String = "",
         hasOriginalOtpauth: Boolean = false,
         otpauthEdit: OtpauthEdit = OtpauthEdit.Unchanged,
     ) = EntryEditState(
         originalPassword = "hunter2",
-        originalValues = mapOf("username" to "kevin", "url" to "example.com"),
+        originalValues = mapOf("username" to "pony", "url" to "example.com"),
         fieldKeys = listOf("username", "url"),
         password = password,
         values = values,
@@ -40,7 +40,7 @@ class EntryEditStateTest {
 
     @Test
     fun hasChanges_trueWhenAFieldValueChanges() {
-        val state = baseState(values = mapOf("username" to "kstewart", "url" to "example.com"))
+        val state = baseState(values = mapOf("username" to "ppony", "url" to "example.com"))
         assertTrue(state.hasChanges)
     }
 
@@ -64,14 +64,14 @@ class EntryEditStateTest {
     fun editSteps_passwordFirstThenChangedFieldsInOriginalOrderThenNewField() {
         val state = baseState(
             password = "newpass",
-            values = mapOf("username" to "kstewart", "url" to "example.com"),
+            values = mapOf("username" to "ppony", "url" to "example.com"),
             newKey = "note",
             newValue = "some note",
         )
         assertEquals(
             listOf(
                 EditStep.SetPassword("newpass"),
-                EditStep.SetField("username", "kstewart"),
+                EditStep.SetField("username", "ppony"),
                 EditStep.SetField("note", "some note"),
             ),
             state.editSteps()
@@ -80,7 +80,7 @@ class EntryEditStateTest {
 
     @Test
     fun editSteps_onlyIncludesFieldsThatActuallyChanged() {
-        val state = baseState(values = mapOf("username" to "kevin", "url" to "changed.example.com"))
+        val state = baseState(values = mapOf("username" to "pony", "url" to "changed.example.com"))
         assertEquals(listOf(EditStep.SetField("url", "changed.example.com")), state.editSteps())
     }
 
@@ -127,7 +127,7 @@ class EntryEditStateTest {
     fun editSteps_otpauthComesLast() {
         val state = baseState(
             password = "newpass",
-            values = mapOf("username" to "kstewart", "url" to "example.com"),
+            values = mapOf("username" to "ppony", "url" to "example.com"),
             newKey = "note",
             newValue = "some note",
             hasOriginalOtpauth = true,
@@ -136,7 +136,7 @@ class EntryEditStateTest {
         assertEquals(
             listOf(
                 EditStep.SetPassword("newpass"),
-                EditStep.SetField("username", "kstewart"),
+                EditStep.SetField("username", "ppony"),
                 EditStep.SetField("note", "some note"),
                 EditStep.SetOtpauth(uri),
             ),

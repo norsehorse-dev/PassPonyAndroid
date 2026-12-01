@@ -354,7 +354,7 @@ fun TotpSetupSheet(onDismiss: () -> Unit, onUse: (String) -> Unit) {
     }
 }
 
-/** "Example:kevin · 6 digits · 30 s", the summary line every OTP surface shows. */
+/** "Example:pony · 6 digits · 30 s", the summary line every OTP surface shows. */
 @Composable
 fun totpSummaryLine(summary: TotpSummary): String =
     stringResource(
