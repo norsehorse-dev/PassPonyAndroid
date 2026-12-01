@@ -31,6 +31,9 @@ data class EntryEditState(
     /** 3.0: the entry's free lines when it was loaded, from entryNotes(). */
     val originalNotes: String = "",
     val notes: String = "",
+    /** 3.0: the entry's `url:` values when it was loaded, and now. */
+    val originalWebsites: List<String> = emptyList(),
+    val websites: List<String> = emptyList(),
 ) {
     val passwordChanged: Boolean
         get() = password != originalPassword
@@ -58,15 +61,18 @@ data class EntryEditState(
     val notesChanged: Boolean
         get() = notes != originalNotes
 
+    val websitesChanged: Boolean
+        get() = websites != originalWebsites
+
     val hasChanges: Boolean
         get() = passwordChanged || changedFieldKeys.isNotEmpty() || hasNewField ||
-            notesChanged || otpauthChanged
+            websitesChanged || notesChanged || otpauthChanged
 
     /**
      * Ordered edit steps to apply to the original bytes: password first
      * (if changed), then each changed existing field in the entry's own
-     * order, then a new field, then the notes (3.0), then the one-time
-     * code last. The order
+     * order, then a new field, then the websites and the notes (3.0),
+     * then the one-time code last. The order
      * matters only in that it matches EditEntryView.save()'s sequence
      * for parity -- each step rewrites only its own slice of the bytes
      * (entrySetField/entrySetPassword/entrySetOtpauth/
@@ -78,6 +84,7 @@ data class EntryEditState(
         if (passwordChanged) steps += EditStep.SetPassword(password)
         for (key in changedFieldKeys) steps += EditStep.SetField(key, values[key] ?: "")
         if (hasNewField) steps += EditStep.SetField(newKey.trim(), newValue)
+        if (websitesChanged) steps += EditStep.SetWebsites(websites)
         if (notesChanged) steps += EditStep.SetNotes(notes)
         when (val edit = otpauthEdit) {
             OtpauthEdit.Unchanged -> {}
@@ -104,6 +111,7 @@ sealed class OtpauthEdit {
 sealed class EditStep {
     data class SetPassword(val password: String) : EditStep()
     data class SetField(val key: String, val value: String) : EditStep()
+    data class SetWebsites(val values: List<String>) : EditStep()
     data class SetNotes(val text: String) : EditStep()
     data class SetOtpauth(val uri: String) : EditStep()
     data object RemoveOtpauth : EditStep()

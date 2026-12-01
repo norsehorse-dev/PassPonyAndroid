@@ -716,4 +716,15 @@
     <string name="field_hide_value">Скрыть значение</string>
     <string name="notes_colon_warning">Строка с двоеточием сохраняется как поле, а не как заметка.</string>
     <string name="edit_entry_hidden_hint">Новое поле скрывается, как пароль, если только оно не называется username, login, user, email или url.</string>
+    <string name="websites_title">Сайты</string>
+    <string name="websites_optional">Сайты (необязательно)</string>
+    <string name="websites_add">Добавить сайт</string>
+    <string name="websites_remove">Удалить сайт</string>
+    <string name="add_entry_kind_login">Логин</string>
+    <string name="add_entry_kind_secret">Секретная заметка</string>
+    <string name="add_entry_secret_explainer">Для всего, что не является логином: фраза восстановления, резервные коды, ПИН-код. Пароля нет; каждый секрет хранится в скрытом поле.</string>
+    <string name="add_entry_secrets">Секреты</string>
+    <string name="add_entry_secret_label">Название (например, фраза восстановления)</string>
+    <string name="add_entry_secret_value">Секрет</string>
+    <string name="add_entry_secret_add">Добавить ещё один секрет</string>
 </resources>

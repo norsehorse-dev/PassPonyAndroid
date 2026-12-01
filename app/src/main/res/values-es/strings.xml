@@ -672,4 +672,15 @@ Puedes gestionarlo en cualquier momento en los Ajustes de iOS, en Autorrelleno y
     <string name="field_hide_value">Ocultar valor</string>
     <string name="notes_colon_warning">Una línea con dos puntos se guarda como campo, no como nota.</string>
     <string name="edit_entry_hidden_hint">Un campo nuevo se oculta como la contraseña, salvo que se llame username, login, user, email o url.</string>
+    <string name="websites_title">Sitios web</string>
+    <string name="websites_optional">Sitios web (opcional)</string>
+    <string name="websites_add">Añadir sitio web</string>
+    <string name="websites_remove">Quitar sitio web</string>
+    <string name="add_entry_kind_login">Inicio de sesión</string>
+    <string name="add_entry_kind_secret">Nota secreta</string>
+    <string name="add_entry_secret_explainer">Para lo que no es un inicio de sesión: una frase de recuperación, códigos de respaldo, un PIN. No hay contraseña; cada secreto es un campo oculto.</string>
+    <string name="add_entry_secrets">Secretos</string>
+    <string name="add_entry_secret_label">Etiqueta (p. ej., frase de recuperación)</string>
+    <string name="add_entry_secret_value">Secreto</string>
+    <string name="add_entry_secret_add">Añadir otro secreto</string>
 </resources>

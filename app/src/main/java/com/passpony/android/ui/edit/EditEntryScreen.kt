@@ -1,5 +1,6 @@
 package com.passpony.android.ui.edit
 
+import uniffi.pass_ffi.entrySetFieldValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -102,6 +103,8 @@ fun EditEntryScreen(
     var newKey by remember(name) { mutableStateOf("") }
     var newValue by remember(name) { mutableStateOf("") }
     var originalNotes by remember(name) { mutableStateOf("") }
+    var originalWebsites by remember(name) { mutableStateOf<List<String>>(emptyList()) }
+    var websiteRows by remember(name) { mutableStateOf<List<WebsiteRow>>(emptyList()) }
     var notes by remember(name) { mutableStateOf("") }
     // Hidden fields the user has asked to see while editing.
     var shownFields by remember(name) { mutableStateOf(emptySet<String>()) }
@@ -129,6 +132,8 @@ fun EditEntryScreen(
             // Passkey lines (2.0) carry a private key and are managed from
             // the entry view; the form leaves them untouched.
             if (field.key == "passkey") continue
+            // 3.0: websites have their own section, since there can be several.
+            if (field.key == Websites.KEY) continue
             // First occurrence wins, matching the codec's set-field semantics.
             if (!pairs.containsKey(field.key)) {
                 pairs[field.key] = field.value
@@ -140,6 +145,9 @@ fun EditEntryScreen(
         fieldKeys = keys
         password = decodedPassword
         values = pairs
+        val urls = fields.filter { it.key == Websites.KEY }.map { it.value.trim() }
+        originalWebsites = urls
+        websiteRows = Websites.rows(urls)
         val loadedNotes = entryNotes(content)
         originalNotes = loadedNotes
         notes = loadedNotes
@@ -162,6 +170,8 @@ fun EditEntryScreen(
         otpauthEdit = otpauthEdit,
         originalNotes = originalNotes,
         notes = notes,
+        originalWebsites = originalWebsites,
+        websites = Websites.cleaned(websiteRows),
     )
 
     if (showGeneratorSheet) {
@@ -212,6 +222,8 @@ fun EditEntryScreen(
                                         entrySetPassword(bytes, step.password.toByteArray(Charsets.UTF_8))
                                     is EditStep.SetField ->
                                         entrySetField(bytes, step.key, step.value)
+                                    is EditStep.SetWebsites ->
+                                        entrySetFieldValues(bytes, Websites.KEY, step.values)
                                     is EditStep.SetNotes ->
                                         entrySetNotes(bytes, step.text)
                                     is EditStep.SetOtpauth ->
@@ -315,6 +327,10 @@ fun EditEntryScreen(
                     )
                 }
             }
+
+            Spacer(Modifier.height(16.dp))
+            SectionHeader(stringResource(R.string.websites_title))
+            WebsiteRowsEditor(rows = websiteRows, onChange = { websiteRows = it })
 
             Spacer(Modifier.height(16.dp))
             SectionHeader(stringResource(R.string.entry_detail_notes))

@@ -174,4 +174,29 @@ class EntryEditStateTest {
             state.editSteps()
         )
     }
+
+    @Test
+    fun websitesGoAfterTheNewFieldAndBeforeTheNotes() {
+        val state = baseState(newKey = "pin", newValue = "1234").copy(
+            originalWebsites = listOf("a.example"),
+            websites = listOf("a.example", "b.example"),
+            originalNotes = "",
+            notes = "n",
+        )
+        assertTrue(state.hasChanges)
+        assertEquals(
+            listOf(
+                EditStep.SetField("pin", "1234"),
+                EditStep.SetWebsites(listOf("a.example", "b.example")),
+                EditStep.SetNotes("n"),
+            ),
+            state.editSteps()
+        )
+    }
+
+    @Test
+    fun unchangedWebsitesAddNoStep() {
+        val state = baseState().copy(originalWebsites = listOf("a.example"), websites = listOf("a.example"))
+        assertFalse(state.hasChanges)
+    }
 }

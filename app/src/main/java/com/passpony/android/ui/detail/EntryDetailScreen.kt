@@ -277,6 +277,9 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
 private fun PasswordSection(content: ByteArray, revealed: Boolean, onRevealToggle: () -> Unit) {
     val context = LocalContext.current
     val passwordBytes = remember(content) { entryPassword(content) }
+    // 3.0: an entry can have no password (a secret note, or one that
+    // holds only a passkey). Its first line is empty: nothing to show.
+    if (passwordBytes.isEmpty()) return
     val decoded = remember(passwordBytes) { Utf8Text.decodeStrict(passwordBytes) }
 
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

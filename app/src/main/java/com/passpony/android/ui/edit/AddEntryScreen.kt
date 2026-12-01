@@ -1,5 +1,11 @@
 package com.passpony.android.ui.edit
 
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,7 +66,11 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
-    var url by remember { mutableStateOf("") }
+    var websiteRows by remember { mutableStateOf(listOf(Websites.row())) }
+    // 3.0: a login, or a secret note with no password.
+    var secretNote by remember { mutableStateOf(false) }
+    var secretRows by remember { mutableStateOf(listOf(SecretRow(0L))) }
+    var shownSecrets by remember { mutableStateOf(emptySet<Long>()) }
     var notes by remember { mutableStateOf("") }
     var otpauth by remember { mutableStateOf<String?>(null) }
     var showOtpSheet by remember { mutableStateOf(false) }
@@ -68,6 +78,23 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
     // Why the last Save failed (no .gpg-id yet, no usable key, ...).
     var saveError by remember { mutableStateOf<String?>(null) }
     var confirmReplace by remember { mutableStateOf(false) }
+
+    val secretPairs = secretRows.map { it.label to it.value }
+    val buildContent: () -> ByteArray = {
+        if (secretNote) {
+            withNotes(NewEntryContent.assembleSecret(secretPairs), notes)
+        } else {
+            withNotes(
+                NewEntryContent.assemble(password, username, Websites.cleaned(websiteRows), otpauth),
+                notes
+            )
+        }
+    }
+    val canSave = name.isNotEmpty() && if (secretNote) {
+        NewEntryContent.secretLines(secretPairs).isNotEmpty() || notes.isNotBlank()
+    } else {
+        password.isNotEmpty() || otpauth != null
+    }
 
     // 3.0: the name is taken. Nothing has been written; Cancel goes back
     // to the form as it was, Replace saves over the old entry as an edit.
@@ -80,7 +107,7 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 TextButton(
                     onClick = {
                         confirmReplace = false
-                        val content = newEntryBytes(password, username, url, otpauth, notes)
+                        val content = buildContent()
                         if (viewModel.saveEntry(name, content, isNew = false)) {
                             onDone()
                         } else {
@@ -125,7 +152,7 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 actions = {
                     TextButton(
                         onClick = {
-                            val content = newEntryBytes(password, username, url, otpauth, notes)
+                            val content = buildContent()
                             when (viewModel.addEntry(name, content)) {
                                 AppViewModel.AddResult.SAVED -> onDone()
                                 AppViewModel.AddResult.EXISTS -> {
@@ -135,7 +162,7 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                                 AppViewModel.AddResult.FAILED -> saveError = viewModel.lastError.value
                             }
                         },
-                        enabled = name.isNotEmpty() && (password.isNotEmpty() || otpauth != null)
+                        enabled = canSave
                     ) { Text(stringResource(R.string.action_save)) }
                 }
             )
@@ -166,6 +193,71 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(16.dp))
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = !secretNote,
+                    onClick = { secretNote = false },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2)
+                ) { Text(stringResource(R.string.add_entry_kind_login)) }
+                SegmentedButton(
+                    selected = secretNote,
+                    onClick = { secretNote = true },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2)
+                ) { Text(stringResource(R.string.add_entry_kind_secret)) }
+            }
+            if (secretNote) {
+                Text(
+                    stringResource(R.string.add_entry_secret_explainer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Spacer(Modifier.height(16.dp))
+                SectionHeader(stringResource(R.string.add_entry_secrets))
+                for (row in secretRows) {
+                    val revealed = row.id in shownSecrets
+                    OutlinedTextField(
+                        value = row.label,
+                        onValueChange = { text ->
+                            secretRows = secretRows.map { if (it.id == row.id) it.copy(label = text) else it }
+                        },
+                        label = { Text(stringResource(R.string.add_entry_secret_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    )
+                    OutlinedTextField(
+                        value = row.value,
+                        onValueChange = { text ->
+                            secretRows = secretRows.map { if (it.id == row.id) it.copy(value = text) else it }
+                        },
+                        label = { Text(stringResource(R.string.add_entry_secret_value)) },
+                        singleLine = true,
+                        visualTransformation = if (revealed) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        trailingIcon = {
+                            IconButton(onClick = {
+                                shownSecrets = if (revealed) shownSecrets - row.id else shownSecrets + row.id
+                            }) {
+                                Icon(
+                                    imageVector = if (revealed) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                    contentDescription = stringResource(
+                                        if (revealed) R.string.field_hide_value else R.string.field_show_value
+                                    )
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                    )
+                }
+                TextButton(onClick = {
+                    secretRows = secretRows + SecretRow((secretRows.maxOfOrNull { it.id } ?: 0L) + 1)
+                }) { Text(stringResource(R.string.add_entry_secret_add)) }
+            }
+            if (!secretNote) {
+            Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = password,
@@ -191,13 +283,10 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             )
-            OutlinedTextField(
-                value = url,
-                onValueChange = { url = it },
-                label = { Text(stringResource(R.string.xc_url)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-            )
+            Spacer(Modifier.height(16.dp))
+            SectionHeader(stringResource(R.string.websites_optional))
+            WebsiteRowsEditor(rows = websiteRows, onChange = { websiteRows = it })
+            }
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
@@ -214,6 +303,7 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                 )
             }
 
+            if (!secretNote) {
             Spacer(Modifier.height(16.dp))
             SectionHeader(stringResource(R.string.add_entry_otp_optional))
             val pendingUri = otpauth
@@ -227,21 +317,17 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                     TextButton(onClick = { otpauth = null }) { Text(stringResource(R.string.otp_remove)) }
                 }
             }
+            }
         }
     }
 }
 
+/** 3.0: one secret of a secret note while it is being typed. */
+private data class SecretRow(val id: Long, val label: String = "", val value: String = "")
+
 /**
- * 3.0: the new entry's bytes, with the notes added by the codec so they
- * land where entryNotes() reads them back. Blank notes add nothing.
+ * 3.0: content with the notes added by the codec, so they land where
+ * entryNotes() reads them back. Blank notes add nothing.
  */
-private fun newEntryBytes(
-    password: String,
-    username: String,
-    url: String,
-    otpauth: String?,
-    notes: String,
-): ByteArray {
-    val content = NewEntryContent.assemble(password, username, url, otpauth)
-    return if (notes.isBlank()) content else entrySetNotes(content, notes)
-}
+private fun withNotes(content: ByteArray, notes: String): ByteArray =
+    if (notes.isBlank()) content else entrySetNotes(content, notes)

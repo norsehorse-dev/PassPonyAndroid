@@ -53,4 +53,24 @@ class NewEntryContentTest {
         val content = NewEntryContent.assemble("hunter2", username = "kevin", url = "", otpauth = null)
         assertEquals("hunter2\nusername: kevin\n", String(content, Charsets.UTF_8))
     }
+
+    @Test
+    fun assemble_severalWebsitesAreSeveralUrlLines() {
+        val content = NewEntryContent.assemble("hunter2", "k", listOf("a.example", "", "b.example"), null)
+        assertEquals("hunter2\nusername: k\nurl: a.example\nurl: b.example\n", String(content, Charsets.UTF_8))
+    }
+
+    @Test
+    fun assembleSecret_startsWithAnEmptyPasswordLine() {
+        val content = NewEntryContent.assembleSecret(
+            listOf("recovery phrase" to "alpha beta gamma", "" to "1234", "empty" to "  ")
+        )
+        assertEquals("\nrecovery phrase: alpha beta gamma\nsecret: 1234\n", String(content, Charsets.UTF_8))
+    }
+
+    @Test
+    fun assembleSecret_keepsEachSecretOnOneLineAndColonsOutOfLabels() {
+        val content = NewEntryContent.assembleSecret(listOf("a:b\nc" to "one\ntwo"))
+        assertEquals("\na b c: one two\n", String(content, Charsets.UTF_8))
+    }
 }

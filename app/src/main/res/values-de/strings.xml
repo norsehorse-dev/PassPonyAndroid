@@ -672,4 +672,15 @@ Du kannst das jederzeit in den iOS-Einstellungen unter AutoFill und Passwörter 
     <string name="field_hide_value">Wert ausblenden</string>
     <string name="notes_colon_warning">Eine Zeile mit einem Doppelpunkt wird als Feld gespeichert, nicht als Notiz.</string>
     <string name="edit_entry_hidden_hint">Ein neues Feld wird wie das Passwort verborgen, außer es heißt username, login, user, email oder url.</string>
+    <string name="websites_title">Websites</string>
+    <string name="websites_optional">Websites (optional)</string>
+    <string name="websites_add">Website hinzufügen</string>
+    <string name="websites_remove">Website entfernen</string>
+    <string name="add_entry_kind_login">Anmeldung</string>
+    <string name="add_entry_kind_secret">Geheime Notiz</string>
+    <string name="add_entry_secret_explainer">Für alles, was keine Anmeldung ist: eine Wiederherstellungsphrase, Backup-Codes, eine PIN. Es gibt kein Passwort; jedes Geheimnis ist ein verborgenes Feld.</string>
+    <string name="add_entry_secrets">Geheimnisse</string>
+    <string name="add_entry_secret_label">Bezeichnung (z. B. Wiederherstellungsphrase)</string>
+    <string name="add_entry_secret_value">Geheimnis</string>
+    <string name="add_entry_secret_add">Weiteres Geheimnis hinzufügen</string>
 </resources>

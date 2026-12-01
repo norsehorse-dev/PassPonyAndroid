@@ -672,4 +672,15 @@ Você pode gerenciar isso a qualquer momento nos Ajustes do iOS, em Preenchiment
     <string name="field_hide_value">Ocultar valor</string>
     <string name="notes_colon_warning">Uma linha com dois-pontos é salva como campo, não como nota.</string>
     <string name="edit_entry_hidden_hint">Um campo novo fica oculto como a senha, a menos que se chame username, login, user, email ou url.</string>
+    <string name="websites_title">Sites</string>
+    <string name="websites_optional">Sites (opcional)</string>
+    <string name="websites_add">Adicionar site</string>
+    <string name="websites_remove">Remover site</string>
+    <string name="add_entry_kind_login">Login</string>
+    <string name="add_entry_kind_secret">Nota secreta</string>
+    <string name="add_entry_secret_explainer">Para o que não é um login: uma frase de recuperação, códigos de backup, um PIN. Não há senha; cada segredo é um campo oculto.</string>
+    <string name="add_entry_secrets">Segredos</string>
+    <string name="add_entry_secret_label">Rótulo (ex.: frase de recuperação)</string>
+    <string name="add_entry_secret_value">Segredo</string>
+    <string name="add_entry_secret_add">Adicionar outro segredo</string>
 </resources>

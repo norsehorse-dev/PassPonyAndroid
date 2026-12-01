@@ -727,4 +727,15 @@ You can manage this anytime in iOS Settings under AutoFill &amp; Passwords.</str
     <string name="field_hide_value">Hide value</string>
     <string name="notes_colon_warning">A line with a colon in it is saved as a field, not as a note.</string>
     <string name="edit_entry_hidden_hint">A new field is hidden like the password, unless it is named username, login, user, email or url.</string>
+    <string name="websites_title">Websites</string>
+    <string name="websites_optional">Websites (optional)</string>
+    <string name="websites_add">Add website</string>
+    <string name="websites_remove">Remove website</string>
+    <string name="add_entry_kind_login">Login</string>
+    <string name="add_entry_kind_secret">Secret note</string>
+    <string name="add_entry_secret_explainer">For things that are not a login: a recovery phrase, backup codes, a PIN. There is no password; each secret is a hidden field.</string>
+    <string name="add_entry_secrets">Secrets</string>
+    <string name="add_entry_secret_label">Label (e.g. recovery phrase)</string>
+    <string name="add_entry_secret_value">Secret</string>
+    <string name="add_entry_secret_add">Add another secret</string>
 </resources>

@@ -650,4 +650,15 @@
     <string name="field_hide_value">隐藏值</string>
     <string name="notes_colon_warning">含有冒号的行会保存为字段，而不是备注。</string>
     <string name="edit_entry_hidden_hint">新字段会像密码一样隐藏，除非它的名称是 username、login、user、email 或 url。</string>
+    <string name="websites_title">网站</string>
+    <string name="websites_optional">网站（可选）</string>
+    <string name="websites_add">添加网站</string>
+    <string name="websites_remove">移除网站</string>
+    <string name="add_entry_kind_login">登录信息</string>
+    <string name="add_entry_kind_secret">机密备注</string>
+    <string name="add_entry_secret_explainer">用于不是登录信息的内容：恢复短语、备用验证码、PIN 码。没有密码；每项机密都是一个隐藏字段。</string>
+    <string name="add_entry_secrets">机密</string>
+    <string name="add_entry_secret_label">标签（例如：恢复短语）</string>
+    <string name="add_entry_secret_value">机密</string>
+    <string name="add_entry_secret_add">再添加一项机密</string>
 </resources>

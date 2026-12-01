@@ -23,6 +23,9 @@ arm64-v8a and x86_64.
 - Fields are hidden like the password, with an eye to show each one,
   except `username`, `login`, `user`, `email` and `url`. Lines that are
   not a field are shown and edited as notes.
+- An entry can list several websites, one `url:` line each, and can be
+  a secret note with no password: an empty first line, then each secret
+  as a hidden field.
 - One-time codes: scan a QR code, paste an otpauth link, or type the
   key; live codes with a countdown ring. Reads and writes the same
   `otpauth://` line as pass-otp, including entries made with
