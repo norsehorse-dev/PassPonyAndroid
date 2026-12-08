@@ -24,6 +24,14 @@ import uniffi.pass_ffi.StoreFs
  *   object; file ids are not, because a sync tool replaces files
  *   underneath us. If a remembered directory id stops working the cache
  *   is dropped and the path is walked again from the root.
+ * - **Listings.** A directory's listing is kept for a few seconds
+ *   (3.0.1). The core asks "is this a file" and "read this file" as
+ *   separate questions, and each one used to list the whole directory:
+ *   opening one entry in a folder of 500 listed all 500 several times.
+ *   [list] itself always asks the provider, so a reload shows what is
+ *   there now, and everything this object writes or deletes drops the
+ *   listing it changed. A file a sync tool replaced in those seconds is
+ *   found again by [read], which lists once more when its id has gone.
  * - **Writes.** A provider has no "replace this file atomically". So the
  *   bytes go to `.<name>.passpony-tmp`, which is renamed to
  *   `.<name>.passpony-tmp-ready` once it is complete and synced; then the
@@ -50,6 +58,11 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
     private val rootId: String = DocumentsContract.getTreeDocumentId(treeUri)
     private val dirIds = ConcurrentHashMap<String, String>()
 
+    private class Listing(val at: Long, val children: List<Child>)
+
+    /** Recent listings, by directory id. See "Listings" above. */
+    private val listings = ConcurrentHashMap<String, Listing>()
+
     private data class Child(val id: String, val name: String, val isDir: Boolean)
 
     private fun doc(id: String): Uri = DocumentsContract.buildDocumentUriUsingTree(treeUri, id)
@@ -64,9 +77,22 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
     }
 
     override fun read(path: String): ByteArray = guarded {
-        val file = fileAt(clean(path)) ?: throw FsException.NotFound()
-        resolver.openInputStream(doc(file.id))?.use { it.readBytes() } ?: throw FsException.NotFound()
+        val clean = clean(path)
+        val file = fileAt(clean) ?: throw FsException.NotFound()
+        try {
+            bytesOf(file)
+        } catch (e: SecurityException) {
+            throw e
+        } catch (e: Exception) {
+            // The remembered listing may be behind: something replaced
+            // the file, and its id went with it. Look once more.
+            listings.clear()
+            bytesOf(fileAt(clean) ?: throw FsException.NotFound())
+        }
     }
+
+    private fun bytesOf(file: Child): ByteArray =
+        resolver.openInputStream(doc(file.id))?.use { it.readBytes() } ?: throw FileNotFoundException(file.name)
 
     override fun write(path: String, data: ByteArray) {
         guarded { writeLocked(path, data) }
@@ -78,6 +104,17 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
         synchronized(WRITE_LOCK) {
             val parentId = dirId(parentOf(clean)) ?: throw FsException.NotFound()
             val parent = doc(parentId)
+            try {
+                writeIn(parentId, parent, name, data)
+            } finally {
+                // Whatever happened, the directory is not what it was.
+                listings.remove(parentId)
+            }
+        }
+    }
+
+    private fun writeIn(parentId: String, parent: Uri, name: String, data: ByteArray) {
+        run {
             val siblings = query(parentId)
             val tmpName = ".$name${StoreFsPaths.TMP_SUFFIX}"
             val readyName = ".$name${StoreFsPaths.READY_SUFFIX}"
@@ -130,6 +167,7 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
                             part,
                         )
                         dirIds[next] = DocumentsContract.getDocumentId(made)
+                        listings.remove(parentId)
                     }
                 }
             }
@@ -140,7 +178,11 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
     override fun removeFile(path: String) {
         guarded {
             val file = fileAt(clean(path)) ?: throw FsException.NotFound()
-            delete(file.id)
+            try {
+                delete(file.id)
+            } finally {
+                listings.clear()
+            }
         }
     }
 
@@ -152,7 +194,11 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
             // A provider's delete takes everything inside with it. The core
             // only asks for an empty directory to go; make sure it is one.
             if (query(id).isNotEmpty()) throw FsException.Other("directory not empty")
-            delete(id)
+            try {
+                delete(id)
+            } finally {
+                listings.clear()
+            }
             for (key in dirIds.keys.toList()) {
                 if (key == path || key.startsWith("$path/")) dirIds.remove(key)
             }
@@ -180,8 +226,16 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
                 val name = c.getString(1) ?: continue
                 out += Child(id, name, c.getString(2) == Document.MIME_TYPE_DIR)
             }
+            listings[dirId] = Listing(System.nanoTime(), out)
             out
         }
+    }
+
+    /** The listing from a moment ago if there is one, else a new one. */
+    private fun recent(dirId: String): List<Child> {
+        val kept = listings[dirId]
+        if (kept != null && System.nanoTime() - kept.at < LISTING_KEPT_NANOS) return kept.children
+        return query(dirId)
     }
 
     private fun dirId(path: String): String? {
@@ -189,15 +243,16 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
         dirIds[path]?.let { return it }
         val parentId = dirId(parentOf(path)) ?: return null
         val name = nameOf(path)
-        val found = query(parentId).firstOrNull { it.isDir && it.name == name } ?: return null
+        val found = recent(parentId).firstOrNull { it.isDir && it.name == name } ?: return null
         dirIds[path] = found.id
         return found.id
     }
 
     /** The children of a directory, remembering the ids of its subdirectories. */
-    private fun childrenOf(path: String): List<Child> {
+    private fun childrenOf(path: String, fresh: Boolean = true): List<Child> {
         val children = try {
-            query(dirId(path) ?: throw FsException.NotFound())
+            val id = dirId(path) ?: throw FsException.NotFound()
+            if (fresh) query(id) else recent(id)
         } catch (e: FsException) {
             throw e
         } catch (e: SecurityException) {
@@ -206,6 +261,7 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
             if (path.isEmpty()) throw e
             // The remembered id is stale: the folder changed underneath.
             dirIds.clear()
+            listings.clear()
             query(dirId(path) ?: throw FsException.NotFound())
         }
         for (child in children) {
@@ -219,7 +275,7 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
         val parent = parentOf(path)
         if (dirId(parent) == null) return null
         val name = nameOf(path)
-        return childrenOf(parent).firstOrNull { !it.isDir && it.name == name }
+        return childrenOf(parent, fresh = false).firstOrNull { !it.isDir && it.name == name }
     }
 
     // --- temp files ------------------------------------------------------------
@@ -247,6 +303,7 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
             }
             runCatching { delete(child.id) }
         }
+        listings.remove(id)
         query(id)
     }
 
@@ -333,6 +390,7 @@ class SafStoreFs(context: Context, private val treeUri: Uri) : StoreFs {
     companion object {
         private val WRITE_LOCK = Any()
         private const val MIME_BYTES = "application/octet-stream"
+        private const val LISTING_KEPT_NANOS = 5_000_000_000L
         private val CHILD_COLUMNS = arrayOf(
             Document.COLUMN_DOCUMENT_ID,
             Document.COLUMN_DISPLAY_NAME,

@@ -31,6 +31,7 @@ import com.passpony.android.store.StorePaths
 import com.passpony.android.store.ponyMessage
 import com.passpony.android.ui.settings.ReencryptOps
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -174,14 +175,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         combine(_entries, _searchText) { all, query -> BrowseModel.visibleEntries(all, query) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private var store: PassStore? = null
+    @Volatile private var store: PassStore? = null
 
     /**
      * Best-effort, like iOS's `git: GitSync?` opened with `try?`: most
      * stores have no git repo yet (P09 adds the init/clone flow), and a
      * missing repo is not an error worth surfacing to lastError.
      */
-    private var git: GitSync? = null
+    @Volatile private var git: GitSync? = null
 
     fun setSearchText(text: String) {
         _searchText.value = text
@@ -203,12 +204,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Local file I/O plus a handful of FFI calls; fast enough to call
-     * directly from a first-composition LaunchedEffect without a
-     * background dispatcher, the same way iOS calls the equivalent
-     * synchronous Swift FFI calls from .task.
+     * Local file I/O plus a handful of FFI calls. Quick for a store in
+     * app storage; a folder store answers through another app and can
+     * take seconds, so screens call [openStoreAsync] (3.0.1).
+     *
+     * [reindex] false skips reading every entry again for the passkey
+     * index when that has already been done once since the app started.
+     * The entry list asks for that: it opens the store every time it
+     * comes back on screen, and the index was being rebuilt each time.
      */
-    fun openStore() {
+    fun openStore(reindex: Boolean = true) {
         try {
             // The pass engine reads the key files and the cached
             // passphrase when it is built, so build it again here: every
@@ -256,7 +261,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             _openError.value = null
             _folderLost.value = false
             refresh()
-            rebuildPasskeyIndex()
+            if (reindex || !indexedOnce) rebuildPasskeyIndex()
             // 3.0: a folder store has no sync step to hang this on, so
             // this phone lists its key, and looks for keys other devices
             // added, whenever the store is opened.
@@ -426,16 +431,63 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * autofill matches on, so it runs on every Android version now; before,
      * only Android 14+ (which has a passkey provider) did the decrypt work.
      */
+    @Volatile private var indexJob: Job? = null
+    @Volatile private var indexAgain = false
+    @Volatile private var indexedOnce = false
+
+    /**
+     * Reads and decrypts every entry, so only one runs at a time
+     * (3.0.1). A request that arrives while one is running is for a newer
+     * state (a key was imported, the store changed) and runs when it
+     * finishes.
+     */
     private fun rebuildPasskeyIndex() {
+        if (indexJob?.isActive == true) {
+            indexAgain = true
+            return
+        }
         val current = store ?: return
         val currentFormat = format
         val currentEngine = engine
-        viewModelScope.launch(Dispatchers.IO) {
+        indexedOnce = true
+        val job = viewModelScope.launch(Dispatchers.IO) {
             // 3.0: with a provider, never pop its screens up from here.
             runCatching {
                 ProviderPrompt.quietly { PasskeyIndex.rebuild(context, currentFormat, current, currentEngine) }
             }
         }
+        indexJob = job
+        job.invokeOnCompletion {
+            if (indexAgain) {
+                indexAgain = false
+                rebuildPasskeyIndex()
+            }
+        }
+    }
+
+    // 3.0.1: the same calls for screens, off the main thread. A folder
+    // store is reached through another app (and a pass store's keys may
+    // be in a third), and with a few hundred entries that was slow
+    // enough on the main thread for Android to call the app frozen.
+
+    suspend fun openStoreAsync(reindex: Boolean = true) = withContext(Dispatchers.IO) { openStore(reindex) }
+
+    suspend fun readEntryAsync(name: String): ByteArray? = withContext(Dispatchers.IO) { readEntry(name) }
+
+    suspend fun saveEntryAsync(name: String, content: ByteArray, isNew: Boolean): Boolean =
+        withContext(Dispatchers.IO) { saveEntry(name, content, isNew) }
+
+    suspend fun addEntryAsync(name: String, content: ByteArray): AddResult =
+        withContext(Dispatchers.IO) { addEntry(name, content) }
+
+    suspend fun moveEntryAsync(from: String, to: String): Boolean =
+        withContext(Dispatchers.IO) { moveEntry(from, to) }
+
+    suspend fun deleteEntryAsync(name: String) = withContext(Dispatchers.IO) { deleteEntry(name) }
+
+    /** Delete without waiting, for a confirm dialog that only closes afterwards. */
+    fun deleteEntryInBackground(name: String) {
+        viewModelScope.launch(Dispatchers.IO) { deleteEntry(name) }
     }
 
     /**

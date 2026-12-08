@@ -39,6 +39,23 @@ class AgeHeaderTest {
     }
 
     @Test
+    fun knowsTheTagStanzasAge14Writes() {
+        assertEquals(listOf("mlkem768p256tagv2"), AgeHeader.stanzaTypes(ageFile("mlkem768p256tagv2")))
+        assertTrue(AgeHeader.isPostQuantum(ageFile("mlkem768p256tagv2")))
+        assertTrue(AgeHeader.isPostQuantum(ageFile("mlkem768p256tagv2", "mlkem768x25519")))
+        assertFalse(AgeHeader.isPostQuantum(ageFile("p256tagv2")))
+        assertFalse(AgeHeader.isPostQuantum(ageFile("p256tagv2", "X25519")))
+
+        val root = tmp.newFolder("v2")
+        File(root, "web").mkdirs()
+        File(root, "web/device.age").writeBytes(ageFile("mlkem768p256tagv2"))
+        assertEquals(true, AgeHeader.sniffStore(root))
+        assertEquals(0, AgeHeader.classicEntries(root))
+        File(root, "web/classic.age").writeBytes(ageFile("p256tagv2"))
+        assertEquals(1, AgeHeader.classicEntries(root))
+    }
+
+    @Test
     fun sniffsAStoreFromItsFirstEntry() {
         val root = tmp.newFolder("store")
         assertNull(AgeHeader.sniffStore(root))

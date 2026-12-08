@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ import com.passpony.android.ui.theme.SectionHeader
 import com.passpony.android.ui.components.otpSummaryLine
 import com.passpony.android.ui.AppViewModel
 import uniffi.pass_ffi.entrySetNotes
+import kotlinx.coroutines.launch
 
 /**
  * Port of PassPony iOS's AddEntryView: name, password with a Generate
@@ -78,6 +80,9 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
     // Why the last Save failed (no .gpg-id yet, no usable key, ...).
     var saveError by remember { mutableStateOf<String?>(null) }
     var confirmReplace by remember { mutableStateOf(false) }
+    // 3.0.1: the store is written off the main thread.
+    var saving by remember { mutableStateOf(false) }
+    val storeScope = rememberCoroutineScope()
 
     val secretPairs = secretRows.map { it.label to it.value }
     val buildContent: () -> ByteArray = {
@@ -108,10 +113,14 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                     onClick = {
                         confirmReplace = false
                         val content = buildContent()
-                        if (viewModel.saveEntry(name, content, isNew = false)) {
-                            onDone()
-                        } else {
-                            saveError = viewModel.lastError.value
+                        saving = true
+                        storeScope.launch {
+                            val saved = try {
+                                viewModel.saveEntryAsync(name, content, isNew = false)
+                            } finally {
+                                saving = false
+                            }
+                            if (saved) onDone() else saveError = viewModel.lastError.value
                         }
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
@@ -153,16 +162,24 @@ fun AddEntryScreen(viewModel: AppViewModel, onDone: () -> Unit) {
                     TextButton(
                         onClick = {
                             val content = buildContent()
-                            when (viewModel.addEntry(name, content)) {
-                                AppViewModel.AddResult.SAVED -> onDone()
-                                AppViewModel.AddResult.EXISTS -> {
-                                    saveError = null
-                                    confirmReplace = true
+                            saving = true
+                            storeScope.launch {
+                                val result = try {
+                                    viewModel.addEntryAsync(name, content)
+                                } finally {
+                                    saving = false
                                 }
-                                AppViewModel.AddResult.FAILED -> saveError = viewModel.lastError.value
+                                when (result) {
+                                    AppViewModel.AddResult.SAVED -> onDone()
+                                    AppViewModel.AddResult.EXISTS -> {
+                                        saveError = null
+                                        confirmReplace = true
+                                    }
+                                    AppViewModel.AddResult.FAILED -> saveError = viewModel.lastError.value
+                                }
                             }
                         },
-                        enabled = canSave
+                        enabled = canSave && !saving
                     ) { Text(stringResource(R.string.action_save)) }
                 }
             )

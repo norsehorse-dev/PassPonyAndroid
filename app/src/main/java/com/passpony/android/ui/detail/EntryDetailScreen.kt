@@ -92,12 +92,13 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
     var loadAttempted by remember(name) { mutableStateOf(false) }
     var revealed by remember(name) { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
+    val storeScope = rememberCoroutineScope()
 
     // 3.0: when a provider app's screen (passphrase, card tap) comes back
     // OK, read the entry again without the person doing anything.
     val providerGeneration by ProviderPrompt.generation.collectAsState()
     LaunchedEffect(name, providerGeneration) {
-        content = viewModel.readEntry(name)
+        content = viewModel.readEntryAsync(name)
         loadAttempted = true
     }
     DisposableEffect(name) {
@@ -134,8 +135,10 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
                         if (keep) {
                             if (viewModel.keepConflictCopy(name)) navController.popBackStack()
                         } else {
-                            viewModel.deleteEntry(name)
-                            navController.popBackStack()
+                            storeScope.launch {
+                                viewModel.deleteEntryAsync(name)
+                                navController.popBackStack()
+                            }
                         }
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)

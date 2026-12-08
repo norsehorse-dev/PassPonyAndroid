@@ -12,7 +12,9 @@ import uniffi.pass_ffi.StoreFs
 object AgeHeader {
     private const val MAGIC = "age-encryption.org/v1"
     private const val MAX_HEADER = 64 * 1024
-    private val PQ_STANZAS = setOf("mlkem768x25519", "mlkem768p256tag")
+    // `mlkem768p256tagv2` is what age 1.4 writes for age1tagpq1 recipients;
+    // `mlkem768p256tag` is the same recipient from age 1.3.
+    private val PQ_STANZAS = setOf("mlkem768x25519", "mlkem768p256tag", "mlkem768p256tagv2")
 
     /** The stanza types in file order; empty when this is not a binary age file. */
     fun stanzaTypes(bytes: ByteArray): List<String> {

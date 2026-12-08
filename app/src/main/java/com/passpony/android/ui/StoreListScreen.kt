@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.passpony.android.ui.util.screenshotMode
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -76,7 +77,7 @@ import uniffi.pass_ffi.StoreFormat
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StoreListScreen(navController: NavHostController, viewModel: AppViewModel = viewModel(), onLock: () -> Unit) {
-    LaunchedEffect(Unit) { viewModel.openStore() }
+    LaunchedEffect(Unit) { viewModel.openStoreAsync(reindex = false) }
 
     val visibleEntries by viewModel.visibleEntries.collectAsState()
     val searchText by viewModel.searchText.collectAsState()
@@ -189,7 +190,9 @@ fun StoreListScreen(navController: NavHostController, viewModel: AppViewModel = 
             // sync never carries it, so say so until the user backs it up.
             val context = LocalContext.current
             val backedUp by remember { KeyBackupState.backedUp(context) }.collectAsState(initial = true)
-            if (!backedUp && viewModel.format == StoreFormat.PASSAGE && AgeIdentityStore.hasIdentities(context)) {
+            if (!backedUp && viewModel.format == StoreFormat.PASSAGE && AgeIdentityStore.hasIdentities(context) &&
+                !screenshotMode(context)
+            ) {
                 BackupBanner(onClick = { navController.navigate(Routes.BACKUP) })
             }
 
@@ -239,7 +242,7 @@ fun StoreListScreen(navController: NavHostController, viewModel: AppViewModel = 
         DeleteEntryDialog(
             name = name,
             onConfirm = {
-                viewModel.deleteEntry(name)
+                viewModel.deleteEntryInBackground(name)
                 pendingDelete = null
             },
             onDismiss = { pendingDelete = null }
@@ -284,7 +287,7 @@ fun FolderScreen(path: String, navController: NavHostController, viewModel: AppV
         DeleteEntryDialog(
             name = name,
             onConfirm = {
-                viewModel.deleteEntry(name)
+                viewModel.deleteEntryInBackground(name)
                 pendingDelete = null
             },
             onDismiss = { pendingDelete = null }

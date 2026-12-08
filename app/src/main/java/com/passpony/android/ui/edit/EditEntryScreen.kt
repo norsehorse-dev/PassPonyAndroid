@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +58,7 @@ import uniffi.pass_ffi.entrySetNotes
 import uniffi.pass_ffi.entrySetOtpauth
 import uniffi.pass_ffi.entrySetPassword
 import uniffi.pass_ffi.entryOtpKind
+import kotlinx.coroutines.launch
 
 /**
  * Port of PassPony iOS's EditEntryView: field-level editing over the
@@ -114,9 +116,12 @@ fun EditEntryScreen(
     var confirmDelete by remember(name) { mutableStateOf(false) }
     // Why the last Save failed; the screen stays open to show it.
     var saveError by remember(name) { mutableStateOf<String?>(null) }
+    // 3.0.1: the store is read and written off the main thread.
+    var saving by remember(name) { mutableStateOf(false) }
+    val storeScope = rememberCoroutineScope()
 
     LaunchedEffect(name) {
-        val content = viewModel.readEntry(name) ?: return@LaunchedEffect
+        val content = viewModel.readEntryAsync(name) ?: return@LaunchedEffect
         original = content
         // A password that isn't valid UTF-8 falls back to "" on both
         // sides of the diff (original and current start identical), so
@@ -197,8 +202,10 @@ fun EditEntryScreen(
             name = name,
             onConfirm = {
                 confirmDelete = false
-                viewModel.deleteEntry(name)
-                onDeleted()
+                storeScope.launch {
+                    viewModel.deleteEntryAsync(name)
+                    onDeleted()
+                }
             },
             onDismiss = { confirmDelete = false }
         )
@@ -232,13 +239,17 @@ fun EditEntryScreen(
                                         entryRemoveOtpauth(bytes)
                                 }
                             }
-                            if (viewModel.saveEntry(name, bytes, isNew = false)) {
-                                onDone()
-                            } else {
-                                saveError = viewModel.lastError.value
+                            saving = true
+                            storeScope.launch {
+                                val saved = try {
+                                    viewModel.saveEntryAsync(name, bytes, isNew = false)
+                                } finally {
+                                    saving = false
+                                }
+                                if (saved) onDone() else saveError = viewModel.lastError.value
                             }
                         },
-                        enabled = state.hasChanges
+                        enabled = state.hasChanges && !saving
                     ) { Text(stringResource(R.string.action_save)) }
                 }
             )
