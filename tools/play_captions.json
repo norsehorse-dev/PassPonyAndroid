@@ -1,0 +1,177 @@
+{
+ "en-US": {
+  "tagline": "Encrypted files you own.\nSynced with your own git server.",
+  "shots": [
+   [
+    "Your passwords, your files",
+    "pass and passage stores on your phone"
+   ],
+   [
+    "Logins, codes and passkeys",
+    "One entry per site, filled by Autofill"
+   ],
+   [
+    "Sync with your own git server",
+    "HTTPS or SSH, no account with us"
+   ],
+   [
+    "Back up your keys",
+    "One file, locked with a recovery code"
+   ],
+   [
+    "Strong passwords on tap",
+    "Pick the length and the characters"
+   ]
+  ]
+ },
+ "de-DE": {
+  "tagline": "Deine Dateien, verschlüsselt.\nSync mit deinem eigenen Git-Server.",
+  "shots": [
+   [
+    "Deine Passwörter gehören dir",
+    "pass- und passage-Speicher fürs Handy"
+   ],
+   [
+    "Logins, Codes und Passkeys",
+    "Ein Eintrag pro Site, automatisch befüllt"
+   ],
+   [
+    "Sync mit eigenem Git-Server",
+    "HTTPS oder SSH, kein Konto bei uns"
+   ],
+   [
+    "Sichere deine Schlüssel",
+    "Eine Datei, die nur dein Code öffnet"
+   ],
+   [
+    "Starke Passwörter per Tipp",
+    "Wähle Länge und Zeichen selbst"
+   ]
+  ]
+ },
+ "es-ES": {
+  "tagline": "Archivos cifrados que son tuyos.\nSincronizados con tu servidor git.",
+  "shots": [
+   [
+    "Tus contraseñas, tus archivos",
+    "Almacenes de pass y passage en tu móvil"
+   ],
+   [
+    "Contraseñas, códigos y llaves",
+    "Una entrada por sitio, con autocompletar"
+   ],
+   [
+    "Sincroniza con tu servidor git",
+    "HTTPS o SSH, sin cuenta con nosotros"
+   ],
+   [
+    "Haz copia de tus claves",
+    "Un archivo con código de recuperación"
+   ],
+   [
+    "Contraseñas seguras al instante",
+    "Elige la longitud y los caracteres"
+   ]
+  ]
+ },
+ "fr-FR": {
+  "tagline": "Vos fichiers chiffrés, à vous.\nSynchronisés sur votre serveur git.",
+  "shots": [
+   [
+    "Vos mots de passe, à vous",
+    "Coffres pass et passage sur votre téléphone"
+   ],
+   [
+    "Comptes, codes, clés d'accès",
+    "Tout-en-un, avec la saisie automatique"
+   ],
+   [
+    "Synchro sur votre serveur git",
+    "HTTPS ou SSH, sans compte chez nous"
+   ],
+   [
+    "Sauvegardez vos clés",
+    "Un seul fichier, un code de récupération"
+   ],
+   [
+    "Des mots de passe en béton",
+    "Choisissez la longueur et les caractères"
+   ]
+  ]
+ },
+ "pt-BR": {
+  "tagline": "Arquivos criptografados só seus.\nSincronizados no seu servidor git.",
+  "shots": [
+   [
+    "Suas senhas, seus arquivos",
+    "Cofres pass e passage no seu celular"
+   ],
+   [
+    "Senha, código e chave de acesso",
+    "Preenchimento automático em cada site"
+   ],
+   [
+    "Sincronize no seu servidor git",
+    "HTTPS ou SSH, sem conta com a gente"
+   ],
+   [
+    "Faça backup das suas chaves",
+    "Um só arquivo, com código de recuperação"
+   ],
+   [
+    "Senhas fortes num toque",
+    "Escolha o comprimento e os caracteres"
+   ]
+  ]
+ },
+ "ru-RU": {
+  "tagline": "Ваши зашифрованные файлы.\nСинхронизация с вашим git-сервером.",
+  "shots": [
+   [
+    "Ваши пароли, ваши файлы",
+    "Хранилища pass и passage в телефоне"
+   ],
+   [
+    "Логины, коды и ключи доступа",
+    "Одна запись на сайт, с автозаполнением"
+   ],
+   [
+    "Синхронизация через свой git",
+    "HTTPS или SSH, без аккаунта у нас"
+   ],
+   [
+    "Резервная копия ключей",
+    "Один файл под кодом восстановления"
+   ],
+   [
+    "Надёжные пароли за секунду",
+    "Выберите длину и набор символов"
+   ]
+  ]
+ },
+ "zh-CN": {
+  "tagline": "加密文件，归你所有。\n用你自己的 git 服务器同步。",
+  "shots": [
+   [
+    "你的密码，你的文件",
+    "手机上的 pass 与 passage 密码库"
+   ],
+   [
+    "登录、验证码和通行密钥",
+    "每个网站一个条目，自动填充搞定"
+   ],
+   [
+    "同步到你自己的 git 服务器",
+    "HTTPS 或 SSH，无需注册我们的帐号"
+   ],
+   [
+    "备份你的密钥",
+    "一个文件，用恢复码锁好"
+   ],
+   [
+    "强密码，一点即得",
+    "长度和字符，由你来定"
+   ]
+  ]
+ }
+}

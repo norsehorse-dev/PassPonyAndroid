@@ -1,0 +1,19 @@
+O PassPony abre e edita cofres de senhas do pass (OpenPGP) e do passage (age). Suas chaves, seus arquivos, sincronizados com o seu próprio remoto git. Não há servidor nem conta. O cofre é feito só de arquivos, no mesmo formato usado pelas ferramentas de linha de comando pass e passage, então continua compatível com os clientes de desktop.
+
+Recursos:
+
+* Navegue e pesquise entradas em um cofre pass ou passage
+* Códigos de uso único: escaneie um QR code, cole um link otpauth ou digite a chave; códigos ao vivo com um anel de contagem regressiva, no mesmo formato do pass-otp
+* Chaves pós-quânticas para cofres passage (o ML-KEM-768 híbrido com X25519 do age), padrão em um cofre novo, e uma mudança guiada para um cofre que você já tem
+* Gerador de senhas com opções de comprimento e tipos de caracteres
+* Uma área de transferência efêmera que se limpa sozinha após 45 segundos
+* Sincronização com git: clonar, enviar e resolver conflitos entrada por entrada
+* Ou mantenha o cofre em uma pasta que você escolher e deixe um app como o Syncthing sincronizar, sem remoto git
+* Deixe as chaves OpenPGP de um cofre pass em um app de chaves, PGPony ou OpenKeychain, para que o PassPony não guarde nenhuma chave
+* Preenchimento automático do sistema. Só os nomes das entradas são indexados; nada é descriptografado até você preencher
+* Desbloqueio por biometria com um período de tolerância compartilhado
+* Uma tela de diagnóstico com um relatório que dá para copiar em pedidos de suporte, sem nada secreto nele
+* Disponível em inglês, espanhol, francês, alemão, chinês simplificado, português do Brasil e russo, com troca de idioma na hora dentro do app
+* Um tour inicial: escolha o idioma e o formato, clone um cofre existente ou importe chaves, adicione a primeira entrada e ative o preenchimento automático sem sair do app
+
+Código aberto, Apache-2.0. O núcleo de criptografia é uma biblioteca Rust separada, auditável de forma independente, compartilhada com o PassPony para iOS.

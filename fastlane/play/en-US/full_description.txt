@@ -1,0 +1,27 @@
+PassPony is an open source password manager with no account and no cloud service behind it. Your passwords are encrypted files on your phone, in the same format as the pass and passage command line tools, and you sync them with your own git server or a folder you choose. Nothing is sent to the developer: there is no server, no analytics and no ads.
+
+PASSWORD MANAGER
+* Logins, secret notes and custom fields, organized in folders, with search across everything
+* Autofill in apps and browsers. Only entry names are indexed; nothing is decrypted until you fill
+* Password generator with length and character options
+* Several websites per entry, hidden fields and notes
+* Biometric unlock, and a clipboard that clears itself after 45 seconds
+
+TWO-FACTOR CODES AND PASSKEYS
+* Built-in authenticator: TOTP and HOTP codes (2FA) next to the password they belong to
+* Add a code by scanning a QR code, pasting a link or typing the key, or import from Google Authenticator
+* Save and use passkeys for websites, on Android 14 and later
+
+SYNC AND BACKUP, ON YOUR TERMS
+* Git sync over HTTPS or SSH with your own server, self-hosted or hosted, with conflict resolution entry by entry
+* Or keep the store in a folder and let an app like Syncthing sync it
+* Works offline; sync happens when you ask for it
+* Encrypted key backup in one file, locked with a recovery code
+* Share a single entry with another phone as a file only that phone can open
+
+BUILT ON OPEN STANDARDS
+* Works with pass (OpenPGP) and passage (age) stores, so your passwords stay readable by desktop tools and by PassPony on iPhone and desktop
+* Post-quantum encryption for passage stores (ML-KEM-768 with X25519), the default for a new store
+* OpenPGP keys can stay in a key app, PGPony or OpenKeychain
+* Open source under Apache-2.0, with a separate Rust crypto core you can audit
+* In English, Spanish, French, German, Simplified Chinese, Brazilian Portuguese and Russian

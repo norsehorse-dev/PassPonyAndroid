@@ -1,0 +1,27 @@
+PassPony ist ein Open-Source-Passwortmanager ohne Konto und ohne Cloud-Dienst dahinter. Deine Passwörter sind verschlüsselte Dateien auf deinem Handy, im selben Format wie bei den Kommandozeilenprogrammen pass und passage, und du synchronisierst sie mit deinem eigenen Git-Server oder einem Ordner deiner Wahl. An den Entwickler geht nichts: Es gibt keinen Server, keine Analyse und keine Werbung.
+
+PASSWORTMANAGER
+* Logins, geheime Notizen und eigene Felder, in Ordnern sortiert, mit Suche über alles
+* Autofill in Apps und Browsern. Indiziert werden nur die Namen der Einträge; entschlüsselt wird erst beim Ausfüllen
+* Passwortgenerator mit Länge und Zeichenarten nach Wahl
+* Mehrere Websites pro Eintrag, verborgene Felder und Notizen
+* Entsperren per Biometrie und eine Zwischenablage, die sich nach 45 Sekunden selbst leert
+
+ZWEI-FAKTOR-CODES UND PASSKEYS
+* Eingebauter Authenticator: TOTP- und HOTP-Codes (2FA) direkt beim zugehörigen Passwort
+* Code hinzufügen per QR-Scan, eingefügtem Link oder eingetipptem Schlüssel, oder aus Google Authenticator importieren
+* Passkeys für Websites speichern und nutzen, ab Android 14
+
+SYNC UND BACKUP NACH DEINEN REGELN
+* Git-Sync über HTTPS oder SSH mit deinem eigenen Server, selbst gehostet oder gemietet, mit Konfliktlösung pro Eintrag
+* Oder den Speicher in einem Ordner ablegen und von einer App wie Syncthing synchronisieren lassen
+* Funktioniert offline; synchronisiert wird, wenn du es willst
+* Verschlüsseltes Schlüssel-Backup in einer Datei, gesichert mit einem Wiederherstellungscode
+* Einen einzelnen Eintrag als Datei teilen, die nur das andere Handy öffnen kann
+
+AUF OFFENEN STANDARDS GEBAUT
+* Arbeitet mit pass-Speichern (OpenPGP) und passage-Speichern (age), sodass deine Passwörter für Desktop-Programme und für PassPony auf iPhone und Desktop lesbar bleiben
+* Post-Quanten-Verschlüsselung für passage-Speicher (ML-KEM-768 mit X25519), Standard bei einem neuen Speicher
+* OpenPGP-Schlüssel können in einer Schlüssel-App bleiben, PGPony oder OpenKeychain
+* Open Source unter Apache-2.0, mit einem eigenen, prüfbaren Krypto-Kern in Rust
+* Auf Englisch, Spanisch, Französisch, Deutsch, vereinfachtem Chinesisch, brasilianischem Portugiesisch und Russisch

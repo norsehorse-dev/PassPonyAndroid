@@ -1,0 +1,19 @@
+PassPony abre y edita almacenes de contraseñas de pass (OpenPGP) y passage (age). Tus claves, tus archivos, sincronizados con tu propio remoto git. No hay servidor ni cuenta. El almacén son solo archivos, en el mismo formato que usan las herramientas de línea de comandos pass y passage, así que sigue siendo compatible con los clientes de escritorio.
+
+Funciones:
+
+* Explora y busca entradas en un almacén pass o passage
+* Códigos de un solo uso: escanea un código QR, pega un enlace otpauth o escribe la clave; códigos en vivo con un anillo de cuenta atrás, en el mismo formato que usa pass-otp
+* Claves poscuánticas para almacenes passage (el ML-KEM-768 híbrido con X25519 de age), por defecto en un almacén nuevo, y una forma guiada de pasar a ellas un almacén que ya tienes
+* Generador de contraseñas con opciones de longitud y tipos de caracteres
+* Un portapapeles efímero que se borra solo a los 45 segundos
+* Sincronización con git: clonar, enviar y resolución de conflictos entrada por entrada
+* O guarda el almacén en una carpeta que elijas y deja que una app como Syncthing la sincronice, sin remoto git
+* Deja las claves OpenPGP de un almacén pass en una app de claves, PGPony u OpenKeychain, para que PassPony no guarde material de claves
+* Autocompletar del sistema. Solo se indexan los nombres de las entradas; nada se descifra hasta que rellenas
+* Desbloqueo biométrico con un periodo de gracia compartido
+* Una pantalla de diagnóstico con un informe que puedes copiar para pedir ayuda, sin nada secreto dentro
+* Disponible en inglés, español, francés, alemán, chino simplificado, portugués de Brasil y ruso, con cambio de idioma al instante dentro de la app
+* Un recorrido inicial: elige idioma y formato, clona un almacén existente o importa claves, añade una primera entrada y activa el autocompletado sin salir de la app
+
+Código abierto, Apache-2.0. El núcleo criptográfico es una biblioteca Rust aparte, auditable de forma independiente, que comparte con PassPony para iOS.

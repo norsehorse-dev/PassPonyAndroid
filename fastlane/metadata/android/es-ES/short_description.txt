@@ -1,0 +1,1 @@
+Gestor de contraseñas para almacenes pass y passage, sincronizado con git

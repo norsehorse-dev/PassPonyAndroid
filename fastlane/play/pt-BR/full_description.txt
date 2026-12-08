@@ -1,0 +1,27 @@
+O PassPony é um gerenciador de senhas de código aberto, sem conta e sem nenhum serviço de nuvem por trás. Suas senhas são arquivos criptografados no seu celular, no mesmo formato das ferramentas de linha de comando pass e passage, e você sincroniza com o seu próprio servidor git ou com uma pasta que escolher. Nada é enviado ao desenvolvedor: não há servidor, nem análise de uso, nem anúncios.
+
+GERENCIADOR DE SENHAS
+* Logins, notas secretas e campos personalizados, organizados em pastas, com busca em tudo
+* Preenchimento automático em apps e navegadores. Só os nomes das entradas são indexados; nada é descriptografado até você preencher
+* Gerador de senhas com opções de comprimento e caracteres
+* Vários sites por entrada, campos ocultos e notas
+* Desbloqueio por biometria e uma área de transferência que se limpa sozinha após 45 segundos
+
+CÓDIGOS DE DOIS FATORES E CHAVES DE ACESSO
+* Autenticador integrado: códigos TOTP e HOTP (2FA) ao lado da senha a que pertencem
+* Adicione um código escaneando um QR code, colando um link ou digitando a chave, ou importe do Google Authenticator
+* Salve e use chaves de acesso (passkeys) em sites, no Android 14 ou mais recente
+
+SINCRONIZAÇÃO E BACKUP DO SEU JEITO
+* Sincronização git por HTTPS ou SSH com o seu próprio servidor, auto-hospedado ou contratado, com resolução de conflitos entrada por entrada
+* Ou mantenha o cofre em uma pasta e deixe um app como o Syncthing sincronizar
+* Funciona offline; a sincronização acontece quando você pede
+* Backup criptografado das chaves em um só arquivo, protegido por um código de recuperação
+* Compartilhe uma única entrada com outro celular como um arquivo que só ele consegue abrir
+
+FEITO SOBRE PADRÕES ABERTOS
+* Funciona com cofres pass (OpenPGP) e passage (age), então suas senhas continuam legíveis para as ferramentas de desktop e para o PassPony no iPhone e no desktop
+* Criptografia pós-quântica para cofres passage (ML-KEM-768 com X25519), padrão em um cofre novo
+* As chaves OpenPGP podem ficar em um app de chaves, PGPony ou OpenKeychain
+* Código aberto sob Apache-2.0, com um núcleo de criptografia separado em Rust que você pode auditar
+* Em inglês, espanhol, francês, alemão, chinês simplificado, português do Brasil e russo

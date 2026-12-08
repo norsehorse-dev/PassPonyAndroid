@@ -1,0 +1,1 @@
+Gestionnaire de mots de passe open source : 2FA, passkeys, git. Sans compte.

@@ -1,0 +1,1 @@
+适用于 pass 与 passage 密码库的密码管理器，通过 git 同步

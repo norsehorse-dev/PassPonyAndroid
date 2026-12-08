@@ -1,0 +1,1 @@
+Open-Source-Passwortmanager: 2FA-Codes, Passkeys, Git-Sync. Ohne Konto.

@@ -1,0 +1,70 @@
+default_platform(:android)
+
+before_all do
+  Dotenv.overload("../.env") if File.exist?("../.env")
+end
+
+def version_code
+  File.read("../app/build.gradle.kts")[/versionCode\s*=\s*(\d+)/, 1].to_i
+end
+
+platform :android do
+  desc "Capture the raw store screenshots on an emulator, every language (tools/play_screenshots.py)"
+  lane :screenshots do
+    sh("cd .. && python3 tools/play_screenshots.py")
+  end
+
+  desc "Caption the raw screenshots and make the feature graphics into fastlane/play"
+  lane :frames do
+    sh("cd .. && python3 tools/frame_play_screenshots.py")
+  end
+
+  # The Play listing is metadata/android (shared with F-Droid) with play/
+  # laid over it: descriptions written for Play search, the captioned phone
+  # and tablet screenshots and the feature graphic. F-Droid keeps its own
+  # descriptions and the raw screenshots.
+  lane :play_listing do
+    staged = File.expand_path("../build/play-listing")
+    FileUtils.rm_rf(staged)
+    FileUtils.mkdir_p(staged)
+    Dir["metadata/android/*"].each do |loc|
+      dest = File.join(staged, File.basename(loc))
+      FileUtils.cp_r(loc, dest)
+      FileUtils.rm_rf(File.join(dest, "changelogs"))
+    end
+    Dir["play/*"].each do |loc|
+      dest = File.join(staged, File.basename(loc))
+      FileUtils.mkdir_p(dest)
+      FileUtils.rm_rf(File.join(dest, "images", "phoneScreenshots")) if Dir.exist?(File.join(loc, "images", "phoneScreenshots"))
+      FileUtils.cp_r("#{loc}/.", dest)
+    end
+    staged
+  end
+
+  desc "Upload the listing text and images to Play; no bundle, no release notes. Usage: fastlane metadata track:alpha version_code:300"
+  lane :metadata do |options|
+    upload_to_play_store(
+      metadata_path: play_listing,
+      track: options[:track] || "production",
+      version_code: options[:version_code] || version_code,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      sync_image_upload: true
+    )
+  end
+
+  desc "Upload the listing text only, every language; images untouched. Usage: fastlane listing_text track:alpha version_code:300"
+  lane :listing_text do |options|
+    upload_to_play_store(
+      metadata_path: play_listing,
+      track: options[:track] || "production",
+      version_code: options[:version_code] || version_code,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

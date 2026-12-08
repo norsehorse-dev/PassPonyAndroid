@@ -1,0 +1,1 @@
+Gerenciador de senhas para cofres pass e passage, sincronizado com git

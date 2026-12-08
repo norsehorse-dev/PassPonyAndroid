@@ -24,3 +24,10 @@ core/src/main/kotlin/uniffi/
 # Python tooling (scripts/xcstrings_to_strings.py, P13)
 __pycache__/
 *.pyc
+
+# fastlane (Play listing upload)
+.env
+fastlane/report.xml
+fastlane/README.md
+fastlane/play/*/images/
+Gemfile.lock

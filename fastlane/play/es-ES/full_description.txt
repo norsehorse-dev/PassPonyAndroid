@@ -1,0 +1,27 @@
+PassPony es un gestor de contraseñas de código abierto, sin cuenta y sin ningún servicio en la nube detrás. Tus contraseñas son archivos cifrados en tu teléfono, en el mismo formato que las herramientas de línea de comandos pass y passage, y las sincronizas con tu propio servidor git o con una carpeta que elijas. Al desarrollador no le llega nada: no hay servidor, ni analíticas, ni anuncios.
+
+GESTOR DE CONTRASEÑAS
+* Inicios de sesión, notas secretas y campos personalizados, ordenados en carpetas, con búsqueda en todo
+* Autocompletar en apps y navegadores. Solo se indexan los nombres de las entradas; nada se descifra hasta que rellenas
+* Generador de contraseñas con opciones de longitud y caracteres
+* Varios sitios web por entrada, campos ocultos y notas
+* Desbloqueo biométrico y un portapapeles que se borra solo a los 45 segundos
+
+CÓDIGOS DE DOS FACTORES Y PASSKEYS
+* Autenticador integrado: códigos TOTP y HOTP (2FA) junto a la contraseña a la que pertenecen
+* Añade un código escaneando un QR, pegando un enlace o escribiendo la clave, o impórtalos desde Google Authenticator
+* Guarda y usa llaves de acceso (passkeys) para sitios web, en Android 14 y posteriores
+
+SINCRONIZACIÓN Y COPIAS, A TU MANERA
+* Sincronización git por HTTPS o SSH con tu propio servidor, autoalojado o contratado, con resolución de conflictos entrada por entrada
+* O guarda el almacén en una carpeta y deja que una app como Syncthing la sincronice
+* Funciona sin conexión; se sincroniza cuando tú lo pides
+* Copia de seguridad cifrada de las claves en un solo archivo, protegido con un código de recuperación
+* Comparte una sola entrada con otro teléfono como un archivo que solo ese teléfono puede abrir
+
+SOBRE ESTÁNDARES ABIERTOS
+* Funciona con almacenes pass (OpenPGP) y passage (age), así que tus contraseñas siguen siendo legibles para las herramientas de escritorio y para PassPony en iPhone y escritorio
+* Cifrado poscuántico para almacenes passage (ML-KEM-768 con X25519), por defecto en un almacén nuevo
+* Las claves OpenPGP pueden quedarse en una app de claves, PGPony u OpenKeychain
+* Código abierto bajo Apache-2.0, con un núcleo criptográfico aparte en Rust que puedes auditar
+* En inglés, español, francés, alemán, chino simplificado, portugués de Brasil y ruso

@@ -1,0 +1,27 @@
+PassPony est un gestionnaire de mots de passe open source, sans compte et sans service cloud derrière. Vos mots de passe sont des fichiers chiffrés sur votre téléphone, au même format que les outils en ligne de commande pass et passage, et vous les synchronisez avec votre propre serveur git ou un dossier de votre choix. Rien n'est envoyé au développeur : il n'y a ni serveur, ni statistiques, ni publicité.
+
+GESTIONNAIRE DE MOTS DE PASSE
+* Identifiants, notes secrètes et champs personnalisés, rangés dans des dossiers, avec une recherche dans tout le coffre
+* Saisie automatique dans les apps et les navigateurs. Seuls les noms des entrées sont indexés ; rien n'est déchiffré avant le remplissage
+* Générateur de mots de passe avec choix de la longueur et des caractères
+* Plusieurs sites web par entrée, champs masqués et notes
+* Déverrouillage biométrique et un presse-papiers qui se vide tout seul après 45 secondes
+
+CODES À DEUX FACTEURS ET CLÉS D'ACCÈS
+* Authentificateur intégré : codes TOTP et HOTP (2FA) à côté du mot de passe auquel ils appartiennent
+* Ajoutez un code en scannant un QR code, en collant un lien ou en saisissant la clé, ou importez-les depuis Google Authenticator
+* Enregistrez et utilisez des clés d'accès (passkeys) pour les sites web, à partir d'Android 14
+
+SYNCHRONISATION ET SAUVEGARDE, À VOTRE FAÇON
+* Synchronisation git en HTTPS ou SSH avec votre propre serveur, auto-hébergé ou non, avec résolution des conflits entrée par entrée
+* Ou gardez le coffre dans un dossier et laissez une app comme Syncthing le synchroniser
+* Fonctionne hors ligne ; la synchronisation se fait quand vous la demandez
+* Sauvegarde chiffrée des clés dans un seul fichier, protégé par un code de récupération
+* Partagez une seule entrée avec un autre téléphone sous forme d'un fichier que lui seul peut ouvrir
+
+SUR DES STANDARDS OUVERTS
+* Fonctionne avec les coffres pass (OpenPGP) et passage (age) : vos mots de passe restent lisibles par les outils de bureau et par PassPony sur iPhone et ordinateur
+* Chiffrement post-quantique pour les coffres passage (ML-KEM-768 avec X25519), par défaut pour un nouveau coffre
+* Les clés OpenPGP peuvent rester dans une app de clés, PGPony ou OpenKeychain
+* Open source sous Apache-2.0, avec un cœur cryptographique distinct en Rust, que vous pouvez auditer
+* En anglais, espagnol, français, allemand, chinois simplifié, portugais du Brésil et russe

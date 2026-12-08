@@ -1,0 +1,19 @@
+PassPony ouvre et modifie les coffres de mots de passe pass (OpenPGP) et passage (age). Vos clés, vos fichiers, synchronisés avec votre propre dépôt git distant. Il n'y a ni serveur ni compte. Le coffre n'est fait que de fichiers, au même format que les outils en ligne de commande pass et passage, et reste donc compatible avec les clients de bureau.
+
+Fonctionnalités :
+
+* Parcourez et recherchez les entrées d'un coffre pass ou passage
+* Codes à usage unique : scannez un code QR, collez un lien otpauth ou saisissez la clé ; codes en direct avec un anneau de compte à rebours, au même format que pass-otp
+* Clés post-quantiques pour les coffres passage (le ML-KEM-768 hybride avec X25519 d'age), par défaut pour un nouveau coffre, et un passage guidé pour un coffre existant
+* Générateur de mots de passe avec choix de la longueur et des types de caractères
+* Un presse-papiers éphémère qui se vide tout seul après 45 secondes
+* Synchronisation git : clonage, envoi et résolution des conflits entrée par entrée
+* Ou gardez le coffre dans un dossier de votre choix et laissez une app comme Syncthing le synchroniser, sans dépôt git distant
+* Laissez les clés OpenPGP d'un coffre pass dans une app de clés, PGPony ou OpenKeychain : PassPony ne détient alors aucune clé
+* Saisie automatique du système. Seuls les noms des entrées sont indexés ; rien n'est déchiffré avant le remplissage
+* Déverrouillage biométrique avec un délai de grâce partagé
+* Un écran de diagnostic avec un rapport à copier pour les demandes d'assistance, sans aucun secret dedans
+* Disponible en anglais, espagnol, français, allemand, chinois simplifié, portugais du Brésil et russe, avec changement de langue immédiat dans l'app
+* Une visite au premier lancement : choisissez la langue et le format, clonez un coffre existant ou importez des clés, ajoutez une première entrée et activez la saisie automatique sans quitter l'app
+
+Open source, Apache-2.0. Le cœur cryptographique est une bibliothèque Rust distincte, auditable de façon indépendante, partagée avec PassPony pour iOS.

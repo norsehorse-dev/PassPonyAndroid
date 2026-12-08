@@ -1,0 +1,19 @@
+PassPony öffnet und bearbeitet Passwortspeicher im Format von pass (OpenPGP) und passage (age). Deine Schlüssel, deine Dateien, synchronisiert mit deinem eigenen Git-Remote. Es gibt keinen Server und kein Konto. Der Speicher besteht nur aus Dateien, im selben Format wie bei den Kommandozeilenprogrammen pass und passage, und bleibt deshalb mit Desktop-Clients kompatibel.
+
+Funktionen:
+
+* Einträge in einem pass- oder passage-Speicher durchsuchen und durchstöbern
+* Einmalcodes: QR-Code scannen, otpauth-Link einfügen oder den Schlüssel eintippen; Live-Codes mit Countdown-Ring, im selben Format wie pass-otp
+* Post-Quanten-Schlüssel für passage-Speicher (ages hybrides ML-KEM-768 mit X25519), Standard bei einem neuen Speicher, mit einem geführten Umzug für einen bestehenden
+* Passwortgenerator mit Länge und Zeichenklassen nach Wahl
+* Eine Zwischenablage, die sich nach 45 Sekunden selbst leert
+* Git-Sync: Klonen, Pushen und Konfliktlösung pro Eintrag
+* Oder den Speicher in einem Ordner deiner Wahl ablegen und von einer App wie Syncthing synchronisieren lassen, ganz ohne Git-Remote
+* Die OpenPGP-Schlüssel eines pass-Speichers in einer Schlüssel-App lassen, PGPony oder OpenKeychain, sodass PassPony kein Schlüsselmaterial hält
+* Autofill des Systems. Indiziert werden nur die Namen der Einträge; entschlüsselt wird erst beim Ausfüllen
+* Biometrisches Entsperren mit gemeinsamer Karenzzeit
+* Ein Diagnosebildschirm mit kopierbarem Bericht für Supportanfragen, ohne Geheimnisse darin
+* Verfügbar auf Englisch, Spanisch, Französisch, Deutsch, vereinfachtem Chinesisch, brasilianischem Portugiesisch und Russisch, mit Sprachwechsel direkt in der App
+* Eine Einführung beim ersten Start: Sprache wählen, Format wählen, einen bestehenden Speicher klonen oder Schlüssel importieren, einen ersten Eintrag anlegen und Autofill einschalten, ohne die App zu verlassen
+
+Open Source, Apache-2.0. Der Krypto-Kern ist eine eigene, unabhängig prüfbare Rust-Bibliothek, die auch PassPony für iOS verwendet.

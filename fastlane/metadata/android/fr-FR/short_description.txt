@@ -1,0 +1,1 @@
+Gestionnaire de mots de passe pour coffres pass et passage, synchronisé par git

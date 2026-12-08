@@ -1,0 +1,1 @@
+Gestor de contraseñas de código abierto: 2FA, passkeys y git. Sin cuenta.
