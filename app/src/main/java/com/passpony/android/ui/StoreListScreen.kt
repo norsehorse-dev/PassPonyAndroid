@@ -60,11 +60,7 @@ import com.passpony.android.ui.theme.ListDivider
 import com.passpony.android.ui.theme.MetaText
 import com.passpony.android.ui.theme.statusWarn
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.passpony.android.store.StoreLocation
 import com.passpony.android.ui.settings.rememberFolderPicker
 import com.passpony.android.ui.sync.DeviceKeyDialog
@@ -77,7 +73,7 @@ import uniffi.pass_ffi.StoreFormat
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StoreListScreen(navController: NavHostController, viewModel: AppViewModel = viewModel(), onLock: () -> Unit) {
-    LaunchedEffect(Unit) { viewModel.openStoreAsync(reindex = false) }
+    LaunchedEffect(Unit) { viewModel.openStoreForList() }
 
     val visibleEntries by viewModel.visibleEntries.collectAsState()
     val searchText by viewModel.searchText.collectAsState()
@@ -87,19 +83,12 @@ fun StoreListScreen(navController: NavHostController, viewModel: AppViewModel = 
     var pendingDelete by remember { mutableStateOf<String?>(null) }
 
     // 3.0: a folder store changes underneath the app when its folder
-    // syncs. Look again whenever the app comes back to the front.
+    // syncs. The nav graph looks again when the app comes back to the
+    // front (3.0.2; it was done here, and ran on every return to the list).
     val storeLocation by viewModel.storeLocation.collectAsState()
     val folderLost by viewModel.folderLost.collectAsState()
     val pendingKeys by viewModel.pendingDeviceKeys.collectAsState()
     val scope = rememberCoroutineScope()
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_START) scope.launch { viewModel.reloadFolderStore() }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
     val pickFolderAgain = rememberFolderPicker(viewModel) { }
 
     // A folder store has no Sync screen to ask this on, so it is asked

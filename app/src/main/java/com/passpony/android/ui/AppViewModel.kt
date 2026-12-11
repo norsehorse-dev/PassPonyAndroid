@@ -1,5 +1,6 @@
 package com.passpony.android.ui
 
+import java.util.concurrent.atomic.AtomicLong
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -472,6 +473,46 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun openStoreAsync(reindex: Boolean = true) = withContext(Dispatchers.IO) { openStore(reindex) }
 
+    /**
+     * 3.0.2: what the entry list calls each time it comes on screen. A
+     * store in app storage is opened again, which is quick and picks up
+     * what autofill saved. A folder store that is already open is left
+     * as it is: opening it lists every file through another app, and
+     * with a few hundred entries that was a pause on every return to the
+     * list. Changes made in the app refresh the list themselves, and
+     * [reloadIfAppReturned] looks at the folder again when the app comes
+     * back to the front.
+     */
+    suspend fun openStoreForList() = withContext(Dispatchers.IO) {
+        val open = store != null && _storeLoaded.value && _openError.value == null
+        if (open && _storeLocation.value is StoreLocation.Folder) {
+            // Still what openStore does for a pass store, so a key that
+            // was imported or unlocked since is known.
+            if (format == StoreFormat.PASS) engine = EngineProvider.engine(context, format)
+        } else {
+            openStore(reindex = false)
+        }
+    }
+
+    @Volatile private var wentToBackground = false
+
+    /** 3.0.2: the app left the screen; see [reloadIfAppReturned]. */
+    fun appWentToBackground() {
+        wentToBackground = true
+    }
+
+    /**
+     * 3.0.2: reload a folder store once after the app has been away.
+     * Before, the list did this from its own lifecycle, which also
+     * starts on every return from another screen, and did it on the main
+     * thread.
+     */
+    suspend fun reloadIfAppReturned() {
+        if (!wentToBackground) return
+        wentToBackground = false
+        reloadFolderStore()
+    }
+
     suspend fun readEntryAsync(name: String): ByteArray? = withContext(Dispatchers.IO) { readEntry(name) }
 
     suspend fun saveEntryAsync(name: String, content: ByteArray, isNew: Boolean): Boolean =
@@ -509,10 +550,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return updated
     }
 
+    private val refreshStarted = AtomicLong()
+    private var refreshShown = 0L
+    private val refreshLock = Any()
+
+    /**
+     * 3.0.2: listings can overlap now that store work is off the main
+     * thread, and a folder store takes seconds to list. The one that
+     * started last is the one shown; an older one that finishes after
+     * it (it may have read the folder before a delete) is dropped
+     * instead of putting the old list back.
+     */
     fun refresh() {
         val current = store ?: return
+        val turn = refreshStarted.incrementAndGet()
         try {
-            _entries.value = current.entries()
+            val listed = current.entries()
+            synchronized(refreshLock) {
+                if (turn < refreshShown || store !== current) return
+                refreshShown = turn
+                _entries.value = listed
+            }
             _storeLoaded.value = true
             // status() can throw GitException (e.g. a genuinely broken
             // repo); that's a Sync-screen concern, not a reason to
@@ -547,16 +605,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * watches the folder; the Storage Access Framework has no dependable
      * change notice. A no-op for a store in app storage.
      */
-    suspend fun reloadFolderStore() {
-        if (_storeLocation.value !is StoreLocation.Folder) return
+    suspend fun reloadFolderStore() = withContext(Dispatchers.IO) {
+        if (_storeLocation.value !is StoreLocation.Folder) return@withContext
         // The first open has not finished; it does all of this itself.
-        if (!_storeLoaded.value) return
+        if (!_storeLoaded.value) return@withContext
         if (store == null) {
             openStore()
-            return
+            return@withContext
         }
         refresh()
-        if (_folderLost.value) return
+        if (_folderLost.value) return@withContext
         rebuildPasskeyIndex()
         if (format == StoreFormat.PASSAGE) runCatching { joinRecipients() }
     }

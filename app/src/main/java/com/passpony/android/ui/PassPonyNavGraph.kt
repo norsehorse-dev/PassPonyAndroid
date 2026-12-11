@@ -7,6 +7,13 @@ import com.passpony.android.share.IncomingShare
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -71,6 +78,27 @@ fun PassPonyNavGraph(onLock: () -> Unit, onRestartOnboarding: () -> Unit) {
     // themselves. Sharing one instance across the graph is what makes
     // opening the store in StoreListScreen visible from FolderScreen.
     val appViewModel: AppViewModel = viewModel()
+    // 3.0.2: a folder store changes underneath the app when its folder
+    // syncs, so it is looked at again when the app comes back to the
+    // front. Watched here, on the activity, and not in the list: a
+    // screen's own lifecycle also starts each time it is returned to.
+    // The reload waits for this graph, so it never runs behind the lock
+    // screen; a return that ends on the lock screen is picked up when
+    // the graph is back.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var starts by remember { mutableIntStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> appViewModel.appWentToBackground()
+                Lifecycle.Event.ON_START -> starts++
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(starts) { appViewModel.reloadIfAppReturned() }
     // 3.0: a share file handed to the app. This graph only exists while
     // unlocked, so the file waits behind the lock screen until then.
     val incomingShare by IncomingShare.pending.collectAsState()
