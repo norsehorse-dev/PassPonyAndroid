@@ -27,6 +27,7 @@ import com.passpony.android.store.FileStoreFs
 import com.passpony.android.store.FolderProbe
 import com.passpony.android.store.SafStoreFs
 import com.passpony.android.store.StoreMove
+import com.passpony.android.store.EntryNameIndex
 import com.passpony.android.store.StoreLocation
 import com.passpony.android.store.StorePaths
 import com.passpony.android.store.ponyMessage
@@ -276,6 +277,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             store = null
             git = null
             _entries.value = emptyList()
+            if (e is StoreException.FolderUnavailable) EntryNameIndex.clear(context, format)
             _syncStatus.value = null
             _storeKeys.value = null
             _lastError.value = e.ponyMessage(context)
@@ -300,6 +302,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         val previous = StorePaths.location(context, format)
         StorePaths.setLocation(context, format, StoreLocation.Folder(treeUri))
+        // 3.0.2: the names autofill kept are the last folder's.
+        EntryNameIndex.clear(context, format)
         if (previous is StoreLocation.Folder && previous.treeUri != treeUri) release(previous.treeUri)
         store = null
         openStore()
@@ -570,6 +574,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 if (turn < refreshShown || store !== current) return
                 refreshShown = turn
                 _entries.value = listed
+            }
+            // 3.0.2: what autofill answers from for a folder store.
+            if (_storeLocation.value is StoreLocation.Folder) {
+                runCatching { EntryNameIndex.replace(context, format, listed) }
             }
             _storeLoaded.value = true
             // status() can throw GitException (e.g. a genuinely broken

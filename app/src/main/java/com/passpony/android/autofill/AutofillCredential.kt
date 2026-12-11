@@ -10,6 +10,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import androidx.lifecycle.lifecycleScope
 import com.passpony.android.crypto.ProviderRetry
+import com.passpony.android.store.EntryNameIndex
+import com.passpony.android.store.StoreLocation
 import com.passpony.android.store.StorePaths
 import com.passpony.android.store.UnlockGate
 import com.passpony.android.ui.detail.Utf8Text
@@ -34,7 +36,47 @@ object AutofillCredential {
      * against. Read-only, no decrypt. */
     fun entries(context: Context): List<EntryRef> {
         val format = StorePaths.currentFormatSnapshot(context)
-        return StorePaths.openStore(context, format).entries()
+        val listed = StorePaths.openStore(context, format).entries()
+        if (StorePaths.location(context, format) is StoreLocation.Folder) {
+            runCatching { EntryNameIndex.replace(context, format, listed) }
+        }
+        return listed
+    }
+
+    /**
+     * 3.0.2: a folder store's entry names as last listed, or null for a
+     * store in app storage (quick to list, so it always is) and for a
+     * folder store nothing has listed yet. See [EntryNameIndex].
+     */
+    fun remembered(context: Context): List<EntryRef>? {
+        val format = StorePaths.currentFormatSnapshot(context)
+        if (StorePaths.location(context, format) !is StoreLocation.Folder) return null
+        return EntryNameIndex.read(context, format)
+    }
+
+    /** True when the store is in a folder, which is slow to list. */
+    fun slowToList(context: Context): Boolean {
+        val format = StorePaths.currentFormatSnapshot(context)
+        return StorePaths.location(context, format) is StoreLocation.Folder
+    }
+
+    private val relisting = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * List the folder again in the background so [remembered] is current
+     * for the next request. One at a time; a request that arrives while
+     * one is running is covered by it.
+     */
+    fun relistInBackground(context: Context) {
+        if (!relisting.compareAndSet(false, true)) return
+        val app = context.applicationContext
+        Thread {
+            try {
+                runCatching { entries(app) }
+            } finally {
+                relisting.set(false)
+            }
+        }.start()
     }
 
     /**

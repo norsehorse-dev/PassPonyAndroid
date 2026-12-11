@@ -1,5 +1,7 @@
 package com.passpony.android.autofill
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.passpony.android.store.StorePaths
 import com.passpony.android.store.SiteIndex
 import com.passpony.android.crypto.ProviderRetry
@@ -133,8 +135,13 @@ private fun AutofillPickerScreen(
 
     LaunchedEffect(Unit) {
         try {
-            entries = AutofillCredential.entries(context)
-            sites = SiteIndex.all(context, StorePaths.currentFormatSnapshot(context))
+            // 3.0.2: off the main thread, and for a folder store from the
+            // names as last listed when there are any (see EntryNameIndex).
+            val app = context.applicationContext
+            entries = withContext(Dispatchers.IO) {
+                AutofillCredential.remembered(app) ?: AutofillCredential.entries(app)
+            }
+            sites = withContext(Dispatchers.IO) { SiteIndex.all(app, StorePaths.currentFormatSnapshot(app)) }
         } catch (e: Exception) {
             error = e.ponyMessage(context)
         } finally {

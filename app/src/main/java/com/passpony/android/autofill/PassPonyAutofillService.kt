@@ -70,7 +70,52 @@ class PassPonyAutofillService : AutofillService() {
             val domain = parsed.webDomain ?: structure.activityComponent?.packageName ?: ""
             Log.d(TAG, "onFillRequest: passwordId=${passwordId != null}, usernameId=${usernameId != null}, domain=$domain")
 
-            val entries = AutofillCredential.entries(this)
+            // 3.0.2: a folder store takes seconds to list once it holds a
+            // few hundred entries, and Android drops a request that is
+            // not answered in about five. So a folder store is answered
+            // from the names as last listed, and listed again afterwards
+            // for next time. With no names kept yet it is listed now, off
+            // the main thread.
+            if (AutofillCredential.slowToList(this)) {
+                val remembered = AutofillCredential.remembered(this)
+                if (remembered != null) {
+                    Log.d(TAG, "onFillRequest: folder store, answering from ${remembered.size} remembered name(s)")
+                    respond(request, callback, remembered, domain, usernameId, passwordId)
+                    AutofillCredential.relistInBackground(this)
+                } else {
+                    Log.d(TAG, "onFillRequest: folder store, nothing remembered, listing in the background")
+                    Thread {
+                        try {
+                            respond(request, callback, AutofillCredential.entries(this), domain, usernameId, passwordId)
+                        } catch (e: Throwable) {
+                            Log.e(TAG, "onFillRequest: failed, returning no suggestions", e)
+                            callback.onSuccess(null)
+                        }
+                    }.start()
+                }
+                return
+            }
+            respond(request, callback, AutofillCredential.entries(this), domain, usernameId, passwordId)
+        } catch (e: Throwable) {
+            // Throwable, not Exception: a bad guess anywhere in the inline
+            // presentation API surface fails as a LinkageError/NoSuchMethodError,
+            // not an Exception -- this must still degrade to no suggestions
+            // rather than silently hang the fill request (no callback call at
+            // all reads to the host app as an autofill service that's stuck).
+            Log.e(TAG, "onFillRequest: failed, returning no suggestions", e)
+            callback.onSuccess(null)
+        }
+    }
+
+    /** Match [entries] against [domain] and answer the request. */
+    private fun respond(
+        request: FillRequest,
+        callback: FillCallback,
+        entries: List<EntryRef>,
+        domain: String,
+        usernameId: AutofillId?,
+        passwordId: AutofillId?,
+    ) {
             // 3.0: an entry is also offered on every site in its url lines.
             val sites = SiteIndex.all(this, StorePaths.currentFormatSnapshot(this))
             val matches = entries
@@ -98,15 +143,6 @@ class PassPonyAutofillService : AutofillService() {
 
             callback.onSuccess(response.build())
             Log.d(TAG, "onFillRequest: responded with ${matches.size + 1} dataset(s)")
-        } catch (e: Throwable) {
-            // Throwable, not Exception: a bad guess anywhere in the inline
-            // presentation API surface fails as a LinkageError/NoSuchMethodError,
-            // not an Exception -- this must still degrade to no suggestions
-            // rather than silently hang the fill request (no callback call at
-            // all reads to the host app as an autofill service that's stuck).
-            Log.e(TAG, "onFillRequest: failed, returning no suggestions", e)
-            callback.onSuccess(null)
-        }
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
