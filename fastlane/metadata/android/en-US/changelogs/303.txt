@@ -1,0 +1,3 @@
+3.0.3: entries in the list are now the same height as folders. The delete button that made them taller is gone: long press an entry for Move and Delete. Delete is also in the entry's own menu.
+
+Autofill recognises more sign-in fields in browsers. It now reads a field's HTML type, name and id, and treats the text box before a password field as the user name. Diagnostics shows what became of the last autofill request: the browser, the fields found, the result and the time, never the site.

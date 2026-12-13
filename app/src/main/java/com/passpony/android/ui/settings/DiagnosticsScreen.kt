@@ -1,5 +1,6 @@
 package com.passpony.android.ui.settings
 
+import com.passpony.android.autofill.AutofillLog
 import com.passpony.android.crypto.PgpKeySource
 import com.passpony.android.crypto.PgpKeySourceStore
 import com.passpony.android.crypto.ProviderConnection
@@ -110,6 +111,7 @@ fun DiagnosticsScreen(appViewModel: AppViewModel, onDone: () -> Unit) {
                 )
             },
             autofillEnabled = isAutofillEnabled(context),
+            lastAutofill = AutofillLog.last(context),
             languageTag = LanguageManager.currentTag(),
             sshKey = SshKeyStore.load(context)?.algorithm,
             keys = if (format == StoreFormat.PASSAGE) {
@@ -176,6 +178,10 @@ fun DiagnosticsScreen(appViewModel: AppViewModel, onDone: () -> Unit) {
             DiagnosticRow(
                 stringResource(R.string.diagnostics_autofill),
                 stringResource(if (report.autofillEnabled) R.string.diagnostics_on else R.string.diagnostics_off)
+            )
+            DiagnosticRow(
+                stringResource(R.string.diagnostics_autofill_last),
+                report.lastAutofill ?: stringResource(R.string.diagnostics_autofill_last_none)
             )
             DiagnosticRow(
                 stringResource(R.string.diagnostics_language),

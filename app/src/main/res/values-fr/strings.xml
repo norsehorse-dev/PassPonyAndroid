@@ -80,6 +80,8 @@
     <string name="diagnostics_copied">Rapport copié.</string>
     <string name="diagnostics_copy">Copier le rapport</string>
     <string name="diagnostics_device">Appareil</string>
+    <string name="diagnostics_autofill_last">Dernière demande de saisie automatique</string>
+    <string name="diagnostics_autofill_last_none">aucune enregistrée</string>
     <string name="diagnostics_footer">Ce rapport ne contient aucun nom d\'entrée, secret, empreinte de clé ni identifiant distant. Collez-le dans un message au support ou dans un ticket GitHub.</string>
     <string name="diagnostics_keys">Clés</string>
     <string name="diagnostics_keys_pass">%1$d fichiers de clé OpenPGP</string>

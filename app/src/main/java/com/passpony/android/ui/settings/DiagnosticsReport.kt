@@ -34,6 +34,11 @@ data class DiagnosticsReport(
     val keys: KeyInfo,
     /** The SSH key's algorithm (`ssh-ed25519`), or null with none. Never the key. */
     val sshKey: String? = null,
+    /**
+     * 3.0.3: what became of the last autofill request, from AutofillLog,
+     * or null with none yet. The browser that asked, never the site.
+     */
+    val lastAutofill: String? = null,
 ) {
     data class GitInfo(
         val ahead: Int,
@@ -94,6 +99,7 @@ data class DiagnosticsReport(
             }
         }
         lines += "Autofill: " + if (autofillEnabled) "on" else "off"
+        lines += "Last autofill request: " + (lastAutofill ?: "none recorded")
         lines += "Language: " + languageTag.ifEmpty { "system" }
         lines += "Keys: " + when (keys) {
             is KeyInfo.Pass -> "${keys.keyFiles} OpenPGP key files"

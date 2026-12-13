@@ -7,6 +7,7 @@ import android.app.assist.AssistStructure
 import android.content.Intent
 import android.os.Build
 import android.os.CancellationSignal
+import android.os.SystemClock
 import android.service.autofill.AutofillService
 import android.service.autofill.Dataset
 import android.service.autofill.FillCallback
@@ -44,10 +45,13 @@ class PassPonyAutofillService : AutofillService() {
 
     override fun onFillRequest(request: FillRequest, cancellationSignal: CancellationSignal, callback: FillCallback) {
         Log.d(TAG, "onFillRequest: called")
+        val started = SystemClock.elapsedRealtime()
+        var trace = Trace(started, browser = null, user = false, password = false)
         try {
             val structure = request.fillContexts.lastOrNull()?.structure
             if (structure == null) {
                 Log.d(TAG, "onFillRequest: no structure in fillContexts, bailing")
+                note(trace, "no page structure, nothing offered")
                 callback.onSuccess(null)
                 return
             }
@@ -56,6 +60,14 @@ class PassPonyAutofillService : AutofillService() {
             Log.d(TAG, "onFillRequest: parsed ${parsed.fields.size} field(s), webDomain=${parsed.webDomain}")
             val passwordId = parsed.fields.firstOrNull { it.kind == FieldKind.PASSWORD }?.id
             val usernameId = parsed.fields.firstOrNull { it.kind == FieldKind.USERNAME }?.id
+            // 3.0.3: for Diagnostics. The asking app is named only when
+            // it is showing a web page, so a browser, never some other app.
+            trace = Trace(
+                started,
+                browser = structure.activityComponent?.packageName?.takeIf { parsed.webDomain != null },
+                user = usernameId != null,
+                password = passwordId != null,
+            )
             if (passwordId == null && usernameId == null) {
                 // Nothing this service can offer to fill -- plan item 1's
                 // "bail with callback.onSuccess(null)" case. Deliberately
@@ -64,6 +76,7 @@ class PassPonyAutofillService : AutofillService() {
                 // so a request with only a username field (password not
                 // focused yet) is common and legitimate, not an empty form.
                 Log.d(TAG, "onFillRequest: no USERNAME or PASSWORD field classified, bailing")
+                note(trace, "nothing offered")
                 callback.onSuccess(null)
                 return
             }
@@ -80,22 +93,23 @@ class PassPonyAutofillService : AutofillService() {
                 val remembered = AutofillCredential.remembered(this)
                 if (remembered != null) {
                     Log.d(TAG, "onFillRequest: folder store, answering from ${remembered.size} remembered name(s)")
-                    respond(request, callback, remembered, domain, usernameId, passwordId)
+                    respond(request, callback, remembered, domain, usernameId, passwordId, trace)
                     AutofillCredential.relistInBackground(this)
                 } else {
                     Log.d(TAG, "onFillRequest: folder store, nothing remembered, listing in the background")
                     Thread {
                         try {
-                            respond(request, callback, AutofillCredential.entries(this), domain, usernameId, passwordId)
+                            respond(request, callback, AutofillCredential.entries(this), domain, usernameId, passwordId, trace)
                         } catch (e: Throwable) {
                             Log.e(TAG, "onFillRequest: failed, returning no suggestions", e)
+                            note(trace, "failed after listing the folder, nothing offered")
                             callback.onSuccess(null)
                         }
                     }.start()
                 }
                 return
             }
-            respond(request, callback, AutofillCredential.entries(this), domain, usernameId, passwordId)
+            respond(request, callback, AutofillCredential.entries(this), domain, usernameId, passwordId, trace)
         } catch (e: Throwable) {
             // Throwable, not Exception: a bad guess anywhere in the inline
             // presentation API surface fails as a LinkageError/NoSuchMethodError,
@@ -103,8 +117,19 @@ class PassPonyAutofillService : AutofillService() {
             // rather than silently hang the fill request (no callback call at
             // all reads to the host app as an autofill service that's stuck).
             Log.e(TAG, "onFillRequest: failed, returning no suggestions", e)
+            note(trace, "failed, nothing offered")
             callback.onSuccess(null)
         }
+    }
+
+    /** What a request has come to so far, for [AutofillLog]. */
+    private data class Trace(val started: Long, val browser: String?, val user: Boolean, val password: Boolean)
+
+    private fun note(trace: Trace, outcome: String) {
+        AutofillLog.record(
+            this, trace.browser, trace.user, trace.password, outcome,
+            SystemClock.elapsedRealtime() - trace.started,
+        )
     }
 
     /** Match [entries] against [domain] and answer the request. */
@@ -115,6 +140,7 @@ class PassPonyAutofillService : AutofillService() {
         domain: String,
         usernameId: AutofillId?,
         passwordId: AutofillId?,
+        trace: Trace,
     ) {
             // 3.0: an entry is also offered on every site in its url lines.
             val sites = SiteIndex.all(this, StorePaths.currentFormatSnapshot(this))
@@ -143,6 +169,7 @@ class PassPonyAutofillService : AutofillService() {
 
             callback.onSuccess(response.build())
             Log.d(TAG, "onFillRequest: responded with ${matches.size + 1} dataset(s)")
+            note(trace, "answered with ${matches.size} match(es) and the search row")
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
@@ -312,6 +339,11 @@ private class ViewNodeAdapter(private val node: AssistStructure.ViewNode) : Pars
     override val autofillHints: Array<String>? get() = node.autofillHints
     override val inputType: Int get() = node.inputType
     override val webDomain: String? get() = node.webDomain
+    override val htmlTag: String? get() = node.htmlInfo?.tag?.lowercase()
+    override val htmlAttributes: Map<String, String>
+        get() = node.htmlInfo?.attributes
+            ?.associate { (it.first ?: "").lowercase() to (it.second ?: "") }
+            .orEmpty()
     override val childCount: Int get() = node.childCount
     override fun childAt(index: Int): ParsedNode<AutofillId> = ViewNodeAdapter(node.getChildAt(index))
 }

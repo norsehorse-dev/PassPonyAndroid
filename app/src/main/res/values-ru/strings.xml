@@ -86,6 +86,8 @@
     <string name="diagnostics_copied">Отчёт скопирован.</string>
     <string name="diagnostics_copy">Скопировать отчёт</string>
     <string name="diagnostics_device">Устройство</string>
+    <string name="diagnostics_autofill_last">Последний запрос автозаполнения</string>
+    <string name="diagnostics_autofill_last_none">запросов не было</string>
     <string name="diagnostics_footer">В этом отчёте нет имён записей, секретов, отпечатков ключей и учётных данных удалённого репозитория. Вставьте его в сообщение в поддержку или в issue на GitHub.</string>
     <string name="diagnostics_keys">Ключи</string>
     <string name="diagnostics_keys_pass">Файлов ключей OpenPGP: %1$d</string>

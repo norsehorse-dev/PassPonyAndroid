@@ -80,6 +80,8 @@
     <string name="diagnostics_copied">Bericht kopiert.</string>
     <string name="diagnostics_copy">Bericht kopieren</string>
     <string name="diagnostics_device">Gerät</string>
+    <string name="diagnostics_autofill_last">Letzte Autofill-Anfrage</string>
+    <string name="diagnostics_autofill_last_none">keine aufgezeichnet</string>
     <string name="diagnostics_footer">Dieser Bericht enthält keine Eintragsnamen, Geheimnisse, Schlüssel-Fingerabdrücke oder Remote-Zugangsdaten. Füge ihn in eine Support-Nachricht oder ein GitHub-Issue ein.</string>
     <string name="diagnostics_keys">Schlüssel</string>
     <string name="diagnostics_keys_pass">%1$d OpenPGP-Schlüsseldateien</string>

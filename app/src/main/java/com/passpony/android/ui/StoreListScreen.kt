@@ -1,5 +1,11 @@
 package com.passpony.android.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.DriveFileMove
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -219,6 +225,7 @@ fun StoreListScreen(navController: NavHostController, viewModel: AppViewModel = 
                             name = entry.name,
                             showFolder = true,
                             onClick = { navController.navigate(Routes.entry(entry.name)) },
+                            onMoveRequest = { navController.navigate(Routes.moveEntry(entry.name)) },
                             onDeleteRequest = { pendingDelete = entry.name }
                         )
                     }
@@ -309,6 +316,7 @@ private fun LazyListScope.browseLevel(
                 name = prefix + leaf,
                 showFolder = false,
                 onClick = { navController.navigate(Routes.entry(prefix + leaf)) },
+                onMoveRequest = { navController.navigate(Routes.moveEntry(prefix + leaf)) },
                 onDeleteRequest = { onDeleteRequest(prefix + leaf) }
             )
         }
@@ -422,11 +430,19 @@ private fun FolderRow(name: String, count: Int, onClick: () -> Unit) {
     }
 }
 
+/**
+ * 3.0.3: the row is as tall as a folder row. It carried a delete button,
+ * whose 48dp made every entry half as tall again as a folder. Move and
+ * delete are on a long press now, and both are also on the entry's own
+ * screen, so neither is reachable by long press alone.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EntryRow(
     name: String,
     showFolder: Boolean,
     onClick: () -> Unit,
+    onMoveRequest: () -> Unit,
     onDeleteRequest: () -> Unit
 ) {
     val leaf = name.substringAfterLast('/')
@@ -434,11 +450,23 @@ private fun EntryRow(
     // 3.0: a sync tool's conflict copy is an entry like any other; say what it is.
     val isConflictCopy = remember(name) { runCatching { conflictOf(name) != null }.getOrDefault(false) }
 
+    var menuOpen by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
+
     Column {
+        Box {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClickLabel = stringResource(R.string.entry_detail_more),
+                    onLongClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menuOpen = true
+                    }
+                )
+                .heightIn(min = 48.dp)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -460,9 +488,25 @@ private fun EntryRow(
                     )
                 }
             }
-            IconButton(onClick = onDeleteRequest) {
-                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.store_list_delete_entry))
-            }
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.entry_detail_move_rename)) },
+                leadingIcon = { Icon(Icons.Filled.DriveFileMove, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    onMoveRequest()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.delete_entry_confirm)) },
+                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    onDeleteRequest()
+                }
+            )
+        }
         }
         ListDivider()
     }

@@ -21,6 +21,11 @@ interface ParsedNode<Id> {
     /** Set by the platform on nodes inside a WebView-rendered page; null
      * everywhere in a native app's structure. */
     val webDomain: String?
+    /** The HTML tag of a web page's node, lower case ("input"); null in a
+     * native app, and for a browser that does not report it. */
+    val htmlTag: String? get() = null
+    /** A web node's HTML attributes, names in lower case. */
+    val htmlAttributes: Map<String, String> get() = emptyMap()
     val childCount: Int
     fun childAt(index: Int): ParsedNode<Id>
 }
@@ -59,10 +64,14 @@ data class ParsedStructure<Id>(val fields: List<AutofillField<Id>>, val webDomai
  */
 object AutofillStructureParser {
     fun <Id> parse(root: ParsedNode<Id>): ParsedStructure<Id> {
-        val fields = mutableListOf<AutofillField<Id>>()
+        // In page order: a field's id with its kind, or with null for a
+        // plain web text box that nothing has identified yet.
+        val seen = mutableListOf<Pair<Id, FieldKind?>>()
         var webDomain: String? = null
         fun walk(node: ParsedNode<Id>) {
-            classify(node)?.let { kind -> node.autofillId?.let { id -> fields += AutofillField(id, kind) } }
+            val kind = classify(node) ?: classifyHtml(node)
+            val id = node.autofillId
+            if (id != null && (kind != null || isPlainWebTextBox(node))) seen += id to kind
             if (webDomain == null) {
                 val domain = node.webDomain
                 if (!domain.isNullOrEmpty()) webDomain = domain
@@ -70,8 +79,67 @@ object AutofillStructureParser {
             for (i in 0 until node.childCount) walk(node.childAt(i))
         }
         walk(root)
+
+        // 3.0.3: a sign-in form whose user field says nothing about itself
+        // (no autocomplete, a name the page made up). The text box right
+        // before the first password field is the user name, when nothing
+        // ahead of that password field was recognised as one.
+        val firstPassword = seen.indexOfFirst { it.second == FieldKind.PASSWORD }
+        var adopted = -1
+        if (firstPassword > 0 && seen.take(firstPassword).none { it.second == FieldKind.USERNAME }) {
+            adopted = (firstPassword - 1 downTo 0).firstOrNull { seen[it].second == null } ?: -1
+        }
+        val fields = seen.mapIndexedNotNull { index, (id, kind) ->
+            val resolved = kind ?: if (index == adopted) FieldKind.USERNAME else null
+            resolved?.let { AutofillField(id, it) }
+        }
         return ParsedStructure(fields, webDomain)
     }
+
+    /**
+     * 3.0.3: a web page's field, from its HTML when the browser reports
+     * it. The hint and input type checks in [classify] depend on the page
+     * setting autocomplete or on the browser translating the field's
+     * type, and a field with neither was not recognised at all: no
+     * suggestion and no search row on it. An input's own type settles
+     * password and email; a text or phone box counts as the user name
+     * when its name or id says so.
+     */
+    fun <Id> classifyHtml(node: ParsedNode<Id>): FieldKind? {
+        if (node.htmlTag != "input") return null
+        val attributes = node.htmlAttributes
+        return when (attributes["type"]?.trim()?.lowercase() ?: "text") {
+            "password" -> FieldKind.PASSWORD
+            "email" -> FieldKind.USERNAME
+            "text", "tel", "" -> if (namesAUser(attributes)) FieldKind.USERNAME else null
+            else -> null
+        }
+    }
+
+    /** A web text box that could be a user name field; see [parse]. */
+    private fun <Id> isPlainWebTextBox(node: ParsedNode<Id>): Boolean {
+        if (node.htmlTag != "input") return false
+        val attributes = node.htmlAttributes
+        val type = attributes["type"]?.trim()?.lowercase() ?: "text"
+        return (type == "text" || type == "tel" || type == "") && !namesASearch(attributes)
+    }
+
+    private fun label(attributes: Map<String, String>): String =
+        listOf("name", "id").joinToString(" ") { attributes[it].orEmpty() }.lowercase()
+
+    private fun namesASearch(attributes: Map<String, String>): Boolean {
+        val text = label(attributes)
+        return text.contains("search") || text.contains("query") || attributes["name"]?.lowercase() == "q" ||
+            (attributes["role"]?.lowercase() ?: "") in setOf("search", "searchbox", "combobox")
+    }
+
+    private fun namesAUser(attributes: Map<String, String>): Boolean {
+        if (namesASearch(attributes)) return false
+        val text = label(attributes)
+        return USER_WORDS.any { text.contains(it) }
+    }
+
+    private val USER_WORDS = listOf("user", "login", "email", "e-mail", "account", "identifier", "signin", "sign-in")
 
     fun <Id> classify(node: ParsedNode<Id>): FieldKind? {
         node.autofillHints?.let { hints ->

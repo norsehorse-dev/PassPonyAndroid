@@ -1,5 +1,6 @@
 package com.passpony.android.ui.detail
 
+import com.passpony.android.ui.edit.DeleteEntryDialog
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,6 +93,7 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
     var loadAttempted by remember(name) { mutableStateOf(false) }
     var revealed by remember(name) { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val storeScope = rememberCoroutineScope()
 
     // 3.0: when a provider app's screen (passphrase, card tap) comes back
@@ -155,6 +157,20 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
     val hasTotp = otpKind != null
     val otpOnly = remember(current) { current != null && entryIsOtpOnly(current) }
 
+    if (confirmDelete) {
+        DeleteEntryDialog(
+            name = name,
+            onConfirm = {
+                confirmDelete = false
+                storeScope.launch {
+                    viewModel.deleteEntryAsync(name)
+                    navController.popBackStack()
+                }
+            },
+            onDismiss = { confirmDelete = false }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -209,6 +225,16 @@ fun EntryDetailScreen(name: String, viewModel: AppViewModel, navController: NavH
                                 onClick = {
                                     showOverflowMenu = false
                                     navController.navigate(Routes.shareEntry(name))
+                                }
+                            )
+                            // 3.0.3: the list's delete is on a long press
+                            // now, so it is here too, where it can be seen.
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.delete_entry_confirm)) },
+                                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    confirmDelete = true
                                 }
                             )
                         }

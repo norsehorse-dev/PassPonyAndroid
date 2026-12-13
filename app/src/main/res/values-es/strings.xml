@@ -80,6 +80,8 @@
     <string name="diagnostics_copied">Informe copiado.</string>
     <string name="diagnostics_copy">Copiar informe</string>
     <string name="diagnostics_device">Dispositivo</string>
+    <string name="diagnostics_autofill_last">Última solicitud de autocompletado</string>
+    <string name="diagnostics_autofill_last_none">ninguna registrada</string>
     <string name="diagnostics_footer">Este informe no contiene nombres de entradas, secretos, huellas de claves ni credenciales del remoto. Pégalo en un mensaje de soporte o en un issue de GitHub.</string>
     <string name="diagnostics_keys">Claves</string>
     <string name="diagnostics_keys_pass">%1$d archivos de clave OpenPGP</string>

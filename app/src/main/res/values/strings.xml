@@ -340,6 +340,8 @@
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="diagnostics_device">Device</string>
     <string name="diagnostics_autofill">Autofill</string>
+    <string name="diagnostics_autofill_last">Last autofill request</string>
+    <string name="diagnostics_autofill_last_none">none recorded</string>
     <string name="diagnostics_language">Language</string>
     <string name="diagnostics_keys">Keys</string>
     <string name="diagnostics_on">on</string>

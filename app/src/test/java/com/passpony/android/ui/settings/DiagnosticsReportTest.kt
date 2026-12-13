@@ -69,6 +69,7 @@ class DiagnosticsReportTest {
             Entries: 42
             Git: ahead 2, behind 0, remote github.com
             Autofill: on
+            Last autofill request: none recorded
             Language: system
             Keys: 2 OpenPGP key files
             SSH key: none

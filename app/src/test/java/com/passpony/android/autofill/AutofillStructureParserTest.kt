@@ -22,6 +22,8 @@ class AutofillStructureParserTest {
         override val inputType: Int = 0,
         override val webDomain: String? = null,
         private val children: List<FakeNode> = emptyList(),
+        override val htmlTag: String? = null,
+        override val htmlAttributes: Map<String, String> = emptyMap(),
     ) : ParsedNode<Int> {
         override val childCount: Int get() = children.size
         override fun childAt(index: Int): ParsedNode<Int> = children[index]
@@ -241,5 +243,70 @@ class AutofillStructureParserTest {
     fun classify_tokensThatMeanNothingHere_areNotClassified() {
         val node = FakeNode(autofillId = 1, autofillHints = arrayOf("one-time-code webauthn"), inputType = 0)
         assertEquals(null, AutofillStructureParser.classify(node))
+    }
+
+    // 3.0.3: fields a page describes only in its HTML.
+
+    private fun input(id: Int, vararg attributes: Pair<String, String>) =
+        FakeNode(autofillId = id, htmlTag = "input", htmlAttributes = mapOf(*attributes))
+
+    @Test
+    fun classifyHtml_typeSettlesPasswordAndEmail() {
+        assertEquals(FieldKind.PASSWORD, AutofillStructureParser.classifyHtml(input(1, "type" to "password")))
+        assertEquals(FieldKind.USERNAME, AutofillStructureParser.classifyHtml(input(1, "type" to "email")))
+    }
+
+    @Test
+    fun classifyHtml_aTextBoxNamedForAUser_isUsername() {
+        assertEquals(FieldKind.USERNAME, AutofillStructureParser.classifyHtml(input(1, "type" to "text", "name" to "ap_login")))
+        assertEquals(FieldKind.USERNAME, AutofillStructureParser.classifyHtml(input(1, "id" to "UserName")))
+        assertEquals(FieldKind.USERNAME, AutofillStructureParser.classifyHtml(input(1, "type" to "tel", "name" to "account")))
+    }
+
+    @Test
+    fun classifyHtml_otherBoxesAreLeftAlone() {
+        assertEquals(null, AutofillStructureParser.classifyHtml(input(1, "type" to "text", "name" to "city")))
+        assertEquals(null, AutofillStructureParser.classifyHtml(input(1, "type" to "text", "name" to "user_search")))
+        assertEquals(null, AutofillStructureParser.classifyHtml(input(1, "type" to "checkbox", "name" to "login")))
+        assertEquals(null, AutofillStructureParser.classifyHtml(FakeNode(autofillId = 1, htmlTag = "textarea")))
+        assertEquals(null, AutofillStructureParser.classifyHtml(FakeNode(autofillId = 1)))
+    }
+
+    @Test
+    fun parse_theTextBoxBeforeThePasswordIsTheUserName() {
+        val root = FakeNode(
+            webDomain = "example.com",
+            children = listOf(
+                input(1, "type" to "text", "name" to "q"),
+                input(2, "type" to "text", "name" to "f1"),
+                input(3, "type" to "text", "name" to "f2"),
+                input(4, "type" to "password"),
+            ),
+        )
+        assertEquals(
+            listOf(AutofillField(3, FieldKind.USERNAME), AutofillField(4, FieldKind.PASSWORD)),
+            AutofillStructureParser.parse(root).fields,
+        )
+    }
+
+    @Test
+    fun parse_aRecognisedUserNameIsNotReplaced() {
+        val root = FakeNode(
+            children = listOf(
+                input(1, "type" to "email"),
+                input(2, "type" to "text", "name" to "f2"),
+                input(3, "type" to "password"),
+            ),
+        )
+        assertEquals(
+            listOf(AutofillField(1, FieldKind.USERNAME), AutofillField(3, FieldKind.PASSWORD)),
+            AutofillStructureParser.parse(root).fields,
+        )
+    }
+
+    @Test
+    fun parse_aLoneUnnamedTextBoxIsNotOffered() {
+        val root = FakeNode(children = listOf(input(1, "type" to "text", "name" to "comment")))
+        assertTrue(AutofillStructureParser.parse(root).fields.isEmpty())
     }
 }

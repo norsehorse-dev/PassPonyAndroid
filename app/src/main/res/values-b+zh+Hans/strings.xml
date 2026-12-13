@@ -77,6 +77,8 @@
     <string name="diagnostics_copied">报告已复制。</string>
     <string name="diagnostics_copy">复制报告</string>
     <string name="diagnostics_device">设备</string>
+    <string name="diagnostics_autofill_last">上次自动填充请求</string>
+    <string name="diagnostics_autofill_last_none">暂无记录</string>
     <string name="diagnostics_footer">此报告不包含条目名称、机密、密钥指纹或远程凭据。可将其粘贴到支持消息或 GitHub issue 中。</string>
     <string name="diagnostics_keys">密钥</string>
     <string name="diagnostics_keys_pass">%1$d 个 OpenPGP 密钥文件</string>
